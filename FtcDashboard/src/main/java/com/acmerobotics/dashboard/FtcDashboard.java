@@ -1483,7 +1483,8 @@ public class FtcDashboard implements OpModeManagerImpl.Notifications {
 
         WebHandlerManager webHandlerManager = webServer.getWebHandlerManager();
         AssetManager assetManager = activity.getAssets();
-        webHandlerManager.register("/flexmotion", newStaticAssetHandler(assetManager, "dash/index.html"));
+        webHandlerManager.register(
+                "/flexmotion", newStaticAssetHandler(assetManager, "dash/index.html"));
         webHandlerManager.register(
                 "/flexmotion/", newStaticAssetHandler(assetManager, "dash/index.html"));
         addAssetWebHandlers(webHandlerManager, assetManager, "dash");
