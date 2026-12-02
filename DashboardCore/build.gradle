@@ -49,38 +49,12 @@ project.afterEvaluate {
     publishing {
         publications {
             maven(MavenPublication) {
-                artifact jar
-                artifact sourcesJar
 
-                groupId = "com.github.Team-CSH.flexmotion-dash"
-                artifactId = "DashboardCore"
-                version "v1.0.0"
-
-                pom {
-                    description = "Web dashboard designed for FTC"
-                    name = "FTC Dashboard"
-                    url = "https://github.com/acmerobotics/ftc-dashboard"
-
-                    licenses {
-                        license {
-                            name = "The MIT License"
-                            url = "https://opensource.org/licenses/MIT"
-                            distribution = "repo"
-                        }
-                    }
-
-                    developers {
-                        developer {
-                            id = "rbrott"
-                            name = "Ryan Brott"
-                            email = "rcbrott@gmail.com"
-                        }
-                    }
-
-                    scm {
-                        url = "https://github.com/acmerobotics/ftc-dashboard"
-                    }
-                }
+                groupId = 'com.github.Team-CSH.flexmotion-dash'
+                artifactId = 'DashboardCore'
+                version = System.getenv("VERSION") ?: "v1.0.1"
+                from components.java
+                
             }
         }
     }

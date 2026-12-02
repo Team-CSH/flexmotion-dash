@@ -1,4 +1,4 @@
 jdk:
   - openjdk17
 install:
-  - ./gradlew :FtcDashboard:publishToMavenLocal
+  - ./gradlew :DashboardCore:publishToMavenLocal :FtcDashboard:publishToMavenLocal
