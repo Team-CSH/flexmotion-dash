@@ -6,8 +6,6 @@ import { saveLayoutPreset, getLayoutPreset } from '@/store/actions/settings';
 import { RootState } from '@/store/reducers';
 
 import { BaseViewIconButton } from '@/components/views/BaseView';
-import { ReactComponent as ConnectedIcon } from '@/assets/icons/connected.svg';
-import { ReactComponent as DisconnectedIcon } from '@/assets/icons/disconnected.svg';
 import { ReactComponent as SettingsIcon } from '@/assets/icons/settings.svg';
 import SettingsModal from './SettingsModal';
 import { startSocketWatcher } from '@/store/middleware/socketMiddleware';
@@ -32,72 +30,92 @@ export default function Dashboard() {
   }, [dispatch]);
 
   return (
-    <div
-      className="flex flex-col text-black dark:text-white"
-      style={{ width: '100vw', height: '100vh' }}
-    >
-      <header className="flex items-center justify-between bg-primary-600 px-3 py-1 text-white">
-        <h1 className="text-2xl font-medium">FTC Dashboard</h1>
-        <div className="flex-center">
-          <select
-            className="mx-2 rounded border-primary-300 bg-primary-100 py-1 text-sm text-black focus:border-primary-100 focus:ring-2 focus:ring-white focus:ring-opacity-40"
-            value={layoutPreset as LayoutPresetType}
-            onChange={(evt) =>
-              dispatch(saveLayoutPreset(evt.target.value as LayoutPresetType))
-            }
+    <div className="bg-primary-950/45 flex h-screen w-screen flex-col overflow-hidden text-slate-100">
+      <header className="relative z-30 flex h-16 shrink-0 items-center justify-between border-b border-primary-400/40 bg-primary-800/75 px-4 text-slate-100 sm:px-6">
+        <div className="flex min-w-0 items-center gap-3">
+          <div
+            aria-hidden="true"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-primary-500/60 bg-primary-500/10 font-mono text-xs font-semibold text-primary-300"
           >
-            {Object.keys(LayoutPreset)
-              .filter(
-                (key) =>
-                  typeof LayoutPreset[key as LayoutPresetType] === 'string',
-              )
-              .map((key) => (
-                <option key={key} value={key}>
-                  {LayoutPreset.getName(key as LayoutPresetType)}
-                </option>
-              ))}
-          </select>
-          {socket.isConnected && (
-            <p
-              className="mx-2"
-              style={{
-                width: batteryVoltage > 0 ? '120px' : '60px',
-                textAlign: 'right',
-              }}
-            >
-              {socket.pingTime}ms
-              {batteryVoltage > 0 ? ` / ${batteryVoltage.toFixed(2)}V` : ''}
+            FM
+          </div>
+          <div className="min-w-0 leading-none">
+            <h1 className="truncate text-sm font-semibold tracking-tight text-white sm:text-base">
+              FlexMotion Dashboard
+            </h1>
+            <p className="mt-1.5 hidden text-[11px] font-medium text-slate-400 sm:block">
+              Robotics control system
             </p>
-          )}
-          {socket.isConnected ? (
-            <ConnectedIcon className="ml-4 h-10 w-10 py-1" />
-          ) : (
-            <DisconnectedIcon className="ml-4 h-10 w-10 py-1" />
-          )}
+          </div>
+        </div>
+        <div className="flex items-center gap-2 sm:gap-5">
+          <label className="flex items-center gap-2 sm:gap-3">
+            <span className="hidden text-xs font-medium text-slate-400 sm:inline">
+              Layout
+            </span>
+            <select
+              aria-label="Dashboard layout"
+              className="max-w-32 h-9 rounded-md border border-primary-300/50 bg-primary-700/70 px-3 text-xs font-medium text-white transition hover:border-primary-200/70 hover:bg-primary-600/80 focus:border-primary-200 focus:ring-1 focus:ring-primary-200/40 sm:max-w-none sm:text-sm"
+              value={layoutPreset as LayoutPresetType}
+              onChange={(evt) =>
+                dispatch(saveLayoutPreset(evt.target.value as LayoutPresetType))
+              }
+            >
+              {Object.keys(LayoutPreset)
+                .filter(
+                  (key) =>
+                    typeof LayoutPreset[key as LayoutPresetType] === 'string',
+                )
+                .map((key) => (
+                  <option key={key} value={key}>
+                    {LayoutPreset.getName(key as LayoutPresetType)}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <div
+            className={`hidden h-9 items-center gap-2 rounded-md border border-primary-300/50 bg-primary-700/70 px-3 sm:flex ${
+              socket.isConnected ? 'text-emerald-300' : 'text-rose-300'
+            }`}
+            aria-live="polite"
+          >
+            <span
+              className={`h-2 w-2 rounded-full ${
+                socket.isConnected ? 'bg-emerald-400' : 'bg-rose-400'
+              }`}
+            />
+            <span
+              className={`text-xs font-medium ${
+                socket.isConnected ? 'text-emerald-300' : 'text-rose-300'
+              }`}
+            >
+              {socket.isConnected ? 'Robot linked' : 'No robot link'}
+            </span>
+            {socket.isConnected && (
+              <span className="ml-2 border-l border-primary-300/40 pl-3 font-mono text-[10px] text-slate-200">
+                {socket.pingTime} ms
+                {batteryVoltage > 0
+                  ? `  /  ${batteryVoltage.toFixed(2)} V`
+                  : ''}
+              </span>
+            )}
+          </div>
           <BaseViewIconButton
             title="Settings"
-            className="icon-btn group ml-3 h-8 w-8 hover:border-white/50"
+            className="h-9 w-9 rounded-md border-primary-300/50 bg-primary-700/70 text-white hover:border-primary-200/70 hover:bg-primary-600/80"
             onClick={() => setIsSettingsModalOpen(true)}
           >
-            <SettingsIcon className="h-7 w-7 transition group-hover:rotate-[15deg] group-focus:rotate-[15deg]" />
+            <SettingsIcon className="h-5 w-5" />
           </BaseViewIconButton>
         </div>
       </header>
       {socket.isConnected && !enabled ? (
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            height: '100%',
-          }}
-        >
-          <div
-            className="justify-self-center text-center"
-            style={{ maxWidth: '600px' }}
-          >
-            <h1 className="text-xl font-medium">FTC Dashboard is Disabled</h1>
-            <p>
+        <div className="bg-primary-950/45 flex flex-1 items-center justify-center p-8">
+          <div className="max-w-xl rounded-lg border border-amber-700/60 bg-primary-900/30 p-8 text-center">
+            <h1 className="text-lg font-semibold text-amber-200">
+              FTC Dashboard is Disabled
+            </h1>
+            <p className="mt-3 text-sm leading-6 text-slate-400">
               To re-enable, run the &quot;Enable/Disable Dashboard&quot; op mode
               or select &quot;Enable Dashboard&quot; from the RC menu
             </p>

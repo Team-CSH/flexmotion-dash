@@ -2,37 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
-/* roboto-300 - latin */
-@font-face {
-  font-family: 'Roboto';
-  font-style: normal;
-  font-weight: 300;
-  src: local(''), url('assets/fonts/roboto-v20-latin-300.woff2') format('woff2');
-}
-
-/* roboto-regular - latin */
-@font-face {
-  font-family: 'Roboto';
-  font-style: normal;
-  font-weight: 400;
-  src: local(''),
-    url('assets/fonts/roboto-v20-latin-regular.woff2') format('woff2');
-}
-
-/* roboto-500 - latin */
-@font-face {
-  font-family: 'Roboto';
-  font-style: normal;
-  font-weight: 500;
-  src: local(''), url('assets/fonts/roboto-v20-latin-500.woff2') format('woff2');
-}
-
-/* roboto-700 - latin */
-@font-face {
-  font-family: 'Roboto';
-  font-style: normal;
-  font-weight: 700;
-  src: local(''), url('assets/fonts/roboto-v20-latin-700.woff2') format('woff2');
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 table {

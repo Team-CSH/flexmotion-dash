@@ -1,0 +1,2248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlexMotion Visualizer — Single Robot Trajectory Studio</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #090d16;
+      --bg-panel: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-hover: #263349;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.35);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-violet: #8b5cf6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      margin: 0;
+      background: var(--bg-app);
+      color: var(--text-main);
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    /* Left Sidebar Controls */
+    #ui-panel {
+      width: 370px;
+      min-width: 340px;
+      height: 100vh;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      z-index: 20;
+      box-shadow: 8px 0 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .panel-header {
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.2) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0284c7, #10b981);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 14px;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+
+    .brand-title h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-main);
+    }
+
+    .brand-title span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .panel-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      scrollbar-width: thin;
+      scrollbar-color: #334155 transparent;
+    }
+
+    .panel-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .panel-scroll::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 999px;
+    }
+
+    .control-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .active-auto-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--accent-emerald);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      max-width: 150px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    button {
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 12px;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 12px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    #play-btn {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #042f2e;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+    }
+    #play-btn:hover {
+      filter: brightness(1.08);
+    }
+    #play-btn.paused {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #1c1917;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+    }
+
+    #restart-btn {
+      background: rgba(244, 63, 94, 0.15);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+    }
+    #restart-btn:hover {
+      background: rgba(244, 63, 94, 0.25);
+      color: #fff;
+    }
+
+    .btn-save-auto {
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 8px 8px;
+      font-size: 11px;
+    }
+    .btn-save-auto:hover:not(:disabled) {
+      background: rgba(16, 185, 129, 0.28);
+      color: #fff;
+    }
+
+    .btn-open-auto {
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 8px 8px;
+      font-size: 11px;
+    }
+    .btn-open-auto:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.28);
+      color: #fff;
+    }
+
+    .btn-delete-auto {
+      background: rgba(244, 63, 94, 0.14);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.32);
+      padding: 8px 8px;
+      font-size: 11px;
+    }
+    .btn-delete-auto:hover:not(:disabled) {
+      background: #e11d48;
+      color: #fff;
+    }
+
+    .btn-toggle {
+      width: 100%;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      margin-bottom: 10px;
+    }
+    .btn-toggle.off {
+      background: rgba(148, 163, 184, 0.08);
+      color: var(--text-muted);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-add-curve {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
+    }
+    .btn-add-curve:hover {
+      filter: brightness(1.1);
+    }
+
+    .btn-add-line {
+      background: linear-gradient(135deg, #7c3aed, #6d28d9);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(124, 58, 237, 0.25);
+    }
+    .btn-add-line:hover {
+      filter: brightness(1.1);
+    }
+
+    .slider-group {
+      margin-bottom: 10px;
+    }
+    .slider-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .slider-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      color: var(--text-main);
+      background: rgba(15, 23, 42, 0.65);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 11px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #0f172a;
+      border-radius: 999px;
+      outline: none;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.55);
+      border: 2px solid #0f172a;
+    }
+
+    .offset-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-mini {
+      padding: 4px 8px;
+      font-size: 10.5px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-main);
+    }
+    .btn-mini:hover {
+      background: rgba(148, 163, 184, 0.25);
+    }
+
+    /* Trajectory Segment Cards */
+    .segment-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--accent-cyan);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .segment-card.active-seg {
+      border-color: rgba(16, 185, 129, 0.5);
+      border-left-color: var(--accent-emerald);
+      background: #1e2d3d;
+    }
+
+    .segment-card.linear-seg {
+      border-left-color: var(--accent-violet);
+    }
+
+    .seg-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .seg-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .seg-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .seg-tag {
+      font-size: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent-cyan);
+    }
+
+    .seg-tag.linear {
+      background: rgba(139, 92, 246, 0.18);
+      color: #c4b5fd;
+    }
+
+    .btn-copy {
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 8px;
+      font-size: 10px;
+      border-radius: 6px;
+    }
+    .btn-copy:hover {
+      background: rgba(56, 189, 248, 0.24);
+      color: #fff;
+    }
+    .btn-copy.copied {
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-remove {
+      background: rgba(244, 63, 94, 0.12);
+      color: #fda4af;
+      padding: 4px 8px;
+      font-size: 10px;
+      border-radius: 6px;
+    }
+    .btn-remove:hover {
+      background: #e11d48;
+      color: #fff;
+    }
+
+    .point-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 7px;
+      font-size: 11.5px;
+    }
+
+    .pt-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .pt-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      width: 22px;
+      font-size: 11px;
+    }
+
+    .coord-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 6px;
+      padding: 3px 6px;
+    }
+
+    .coord-wrap span {
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    input[type="number"], select {
+      background: transparent;
+      border: none;
+      color: #38bdf8;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      width: 100%;
+      outline: none;
+    }
+
+    select {
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 6px;
+      padding: 4px 6px;
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+    }
+
+    .heading-box {
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .transition-panel {
+      margin-top: 6px;
+      padding: 8px;
+      background: rgba(15, 23, 42, 0.55);
+      border-radius: 8px;
+      border-left: 2px solid var(--accent-amber);
+    }
+
+    .disabled-group {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-amber);
+      user-select: none;
+    }
+
+    input[type="checkbox"] {
+      accent-color: var(--accent-amber);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    /* Modals for Save / Open Auto */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 14px 18px;
+      background: rgba(30, 41, 59, 0.65);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .btn-close-modal {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 4px 8px;
+      font-size: 14px;
+    }
+    .btn-close-modal:hover {
+      color: var(--text-main);
+      background: rgba(148, 163, 184, 0.12);
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+    }
+
+    .modal-desc {
+      margin: 0 0 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .text-input {
+      width: 100%;
+      background: #090d16;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 8px;
+      padding: 9px 11px;
+      color: var(--text-main);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      outline: none;
+      margin-bottom: 14px;
+    }
+    .text-input:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
+
+    .saved-auto-list {
+      max-height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .saved-auto-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 9px 11px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .saved-auto-item:hover {
+      border-color: rgba(56, 189, 248, 0.35);
+      background: var(--bg-card-hover);
+    }
+
+    .saved-auto-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .saved-auto-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .saved-auto-meta {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .saved-auto-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-load-item {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #fff;
+      padding: 6px 11px;
+      font-size: 11px;
+    }
+    .btn-load-item:hover {
+      filter: brightness(1.1);
+    }
+
+    .btn-delete-item {
+      background: rgba(244, 63, 94, 0.15);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      padding: 6px 9px;
+      font-size: 11px;
+    }
+    .btn-delete-item:hover {
+      background: #e11d48;
+      color: #fff;
+    }
+
+    .empty-autos-state {
+      text-align: center;
+      padding: 22px 12px;
+      color: var(--text-muted);
+      font-size: 12px;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px dashed var(--border-subtle);
+      border-radius: 10px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-main);
+    }
+    .btn-secondary:hover {
+      background: rgba(148, 163, 184, 0.24);
+    }
+
+    .btn-confirm-save {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #042f2e;
+      font-weight: 700;
+    }
+    .btn-confirm-save:hover {
+      filter: brightness(1.08);
+    }
+
+    /* Main Field Canvas Area */
+    #canvas-container {
+      flex: 1;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      background: radial-gradient(circle at center, #111827 0%, #060911 100%);
+      padding: 24px 24px 96px 24px;
+    }
+
+    #canvas-container canvas {
+      border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(148, 163, 184, 0.2);
+    }
+
+    /* Legend Pill Top-Right */
+    #vector-legend {
+      position: absolute;
+      top: 18px;
+      right: 22px;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px 14px;
+      display: flex;
+      gap: 14px;
+      font-size: 11px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 3px;
+      border-radius: 2px;
+    }
+
+    /* Bottom Floating Telemetry HUD */
+    #telemetry-hud {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(12px);
+      padding: 10px 22px;
+      border-radius: 14px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .hud-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 78px;
+    }
+
+    .hud-divider {
+      width: 1px;
+      height: 28px;
+      background: rgba(148, 163, 184, 0.2);
+    }
+
+    .hud-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .hud-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    @media (max-width: 860px) {
+      body {
+        flex-direction: column;
+        overflow-y: auto;
+        height: auto;
+      }
+      #ui-panel {
+        width: 100%;
+        height: auto;
+        max-height: 50vh;
+        border-right: none;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+      #canvas-container {
+        height: 65vh;
+        min-height: 420px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<aside id="ui-panel">
+  <div class="panel-header">
+    <div class="brand-title">
+      <div class="brand-badge">FM</div>
+      <div>
+        <h1>FlexMotion Studio</h1>
+        <span>Single-Robot Trajectory Planner</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-scroll">
+    <!-- Auto File Management Card -->
+    <div class="control-card">
+      <div class="card-header">
+        <span class="card-title">Auto Presets (.JSON)</span>
+        <span id="active-auto-label" class="active-auto-pill">Unsaved Auto</span>
+      </div>
+
+      <div class="btn-row-3">
+        <button id="save-auto-btn" class="btn-save-auto" type="button">💾 Save Auto</button>
+        <button id="open-auto-btn" class="btn-open-auto" type="button">📂 Open Auto</button>
+        <button id="delete-auto-btn" class="btn-delete-auto" type="button" disabled>🗑 Delete</button>
+      </div>
+    </div>
+
+    <!-- Playback & Kinematics Card -->
+    <div class="control-card">
+      <div class="card-header">
+        <span class="card-title">Playback &amp; Kinematics</span>
+      </div>
+
+      <div class="btn-row">
+        <button id="play-btn" type="button">▶ PLAY</button>
+        <button id="restart-btn" type="button">↺ RESTART</button>
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-label-row">
+          <span>Timeline Scrubber</span>
+          <span class="slider-val" id="scrubber-display">0%</span>
+        </div>
+        <input type="range" id="progress-scrubber" min="0" max="1" step="0.001" value="0">
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-label-row">
+          <span>Linear Cruise Speed</span>
+          <span class="slider-val" id="speed-display">1.0 m/s</span>
+        </div>
+        <input type="range" id="speed-slider" min="0.1" max="4.0" step="0.1" value="1.0">
+      </div>
+    </div>
+
+    <!-- Robot Tuning & Vectors Card -->
+    <div class="control-card">
+      <div class="card-header">
+        <span class="card-title">Tracking &amp; Heading Blend</span>
+      </div>
+
+      <button id="toggle-vectors-btn" class="btn-toggle" type="button">VECTORS: ON</button>
+
+      <label class="checkbox-label" style="margin-bottom: 12px; color: #38bdf8;">
+        <input type="checkbox" id="auto-blend-checkbox" checked>
+        <span>Smooth Cross-Segment Heading Blend</span>
+      </label>
+
+      <div class="slider-group">
+        <div class="slider-label-row">
+          <span>Lateral Path Offset</span>
+          <span class="slider-val"><span id="offset-display">0.00</span> m</span>
+        </div>
+        <div class="offset-row">
+          <input type="range" id="offset-slider" min="-1.0" max="1.0" step="0.01" value="0" style="flex:1;">
+          <button id="reset-offset-btn" class="btn-mini" type="button">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Segment Buttons -->
+    <div class="btn-row">
+      <button id="add-curve-btn" class="btn-add-curve" type="button">+ ADD CURVE</button>
+      <button id="add-linear-btn" class="btn-add-line" type="button">+ ADD LINE</button>
+    </div>
+
+    <!-- Path Segments List -->
+    <div id="paths-container"></div>
+  </div>
+</aside>
+
+<main id="canvas-container">
+  <div id="vector-legend">
+    <div class="legend-item"><span class="legend-swatch" style="background:#f43f5e;"></span>Correction</div>
+    <div class="legend-item"><span class="legend-swatch" style="background:#facc15;"></span>Path Tangent</div>
+    <div class="legend-item"><span class="legend-swatch" style="background:#38bdf8;"></span>Resultant</div>
+  </div>
+
+  <div id="telemetry-hud">
+    <div class="hud-item">
+      <span class="hud-label">Segment</span>
+      <span id="hud-seg-idx" class="hud-value" style="color:#38bdf8;">1 / 2</span>
+    </div>
+    <div class="hud-divider"></div>
+    <div class="hud-item">
+      <span class="hud-label">Seg Remaining</span>
+      <span id="hud-seg-dist" class="hud-value" style="color:#10b981;">0.00m</span>
+    </div>
+    <div class="hud-divider"></div>
+    <div class="hud-item">
+      <span class="hud-label">Heading</span>
+      <span id="hud-heading" class="hud-value" style="color:#f59e0b;">0.0°</span>
+    </div>
+    <div class="hud-divider"></div>
+    <div class="hud-item">
+      <span class="hud-label">Status</span>
+      <span id="hud-status" class="hud-value" style="color:#e2e8f0;">READY</span>
+    </div>
+  </div>
+</main>
+
+<!-- Save Auto Modal -->
+<div id="save-auto-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="save-modal-title">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 id="save-modal-title">Save Autonomous Routine</h2>
+      <button id="close-save-modal" class="btn-close-modal" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-desc">Give your autonomous routine a name. This will save it to your browser list and download a <strong>.json</strong> file.</p>
+      <input id="auto-name-input" class="text-input" type="text" placeholder="e.g. red_side_3_sample" maxlength="64" autocomplete="off">
+      <div class="modal-footer">
+        <button id="cancel-save-modal" class="btn-secondary" type="button">Cancel</button>
+        <button id="confirm-save-auto" class="btn-confirm-save" type="button">Save &amp; Download .JSON</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Open Auto Modal -->
+<div id="open-auto-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="open-modal-title">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2 id="open-modal-title">Open Autonomous Routine</h2>
+      <button id="close-open-modal" class="btn-close-modal" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-desc">Select a saved auto below to load or delete it, or import an external <strong>.json</strong> file from your computer.</p>
+      <div id="saved-autos-list" class="saved-auto-list"></div>
+      <input id="import-json-input" type="file" accept=".json,application/json" style="display:none;">
+      <div class="modal-footer">
+        <button id="import-json-btn" class="btn-secondary" type="button">⬆ Import .JSON File</button>
+        <button id="close-open-modal-btn" class="btn-secondary" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Single-robot trajectory list with smooth multi-segment transitions
+let trajectories = [
+  {
+    points: [
+      { x: -1.45, y: -0.95, label: 'P0', color: '#10b981', locked: false },
+      { x: -0.55, y: -0.85, label: 'P1', color: '#38bdf8', locked: false },
+      { x: -0.15, y: -0.15, label: 'P2', color: '#f43f5e', locked: false }
+    ],
+    startHeadingMode: 'tangent',
+    startManualAngle: 0,
+    transitionEnabled: true,
+    endHeadingMode: 'manual',
+    endManualAngle: 90,
+    triggerDist: 0.45,
+    waitTime: 0.4
+  },
+  {
+    points: [
+      { x: -0.15, y: -0.15, label: 'P0', color: '#10b981', locked: false },
+      { x: 0.45, y: 0.55, label: 'P1', color: '#38bdf8', locked: false },
+      { x: 1.25, y: 0.65, label: 'P2', color: '#f43f5e', locked: false }
+    ],
+    startHeadingMode: 'manual',
+    startManualAngle: 90,
+    transitionEnabled: true,
+    endHeadingMode: 'tangent',
+    endManualAngle: 0,
+    triggerDist: 0.5,
+    waitTime: 0.0
+  }
+];
+
+const STORAGE_KEY = 'flexmotion_saved_autos_v1';
+let savedAutos = loadSavedAutosFromStorage();
+let currentAutoName = null;
+
+let draggingPoint = null;
+let hoverPoint = null;
+let bgImage = null;
+let robotImg = null;
+let isPlaying = false;
+
+// Robot Playback State
+let currentPathIndex = 0;
+let pathProgress = 0;
+let vectorsVisible = true;
+let autoBlendSegments = true;
+let waitTimer = 0;
+
+// Smooth heading tracker so heading never snaps abruptly across segment changes
+let currentResolvedHeading = 0;
+let headingInitialized = false;
+
+const FIELD_SIZE_M = 3.6576; // 12 ft FTC field in meters
+const ROBOT_SIZE_M = 0.38;   // ~16.5 in robot chassis
+
+function preload() {
+  // Gracefully attempt to load optional local assets without breaking if absent
+  loadImage('biobuzz.png', img => { bgImage = img; }, () => { bgImage = null; });
+  loadImage('worldsTopOrtho.png', img => { robotImg = img; }, () => { robotImg = null; });
+}
+
+function computeCanvasSize() {
+  const container = document.getElementById('canvas-container');
+  const rect = container.getBoundingClientRect();
+  return Math.max(320, Math.min(rect.width - 48, rect.height - 125));
+}
+
+function loadSavedAutosFromStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch (err) {
+    console.warn('Could not read saved autos from localStorage:', err);
+    return {};
+  }
+}
+
+function persistSavedAutosToStorage() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(savedAutos));
+  } catch (err) {
+    console.warn('Could not persist autos to localStorage:', err);
+  }
+}
+
+function sanitizeFileName(name) {
+  const cleaned = name.trim().replace(/[\\/:*?"<>|]+/g, '_').replace(/\s+/g, '_');
+  return cleaned || 'untitled_auto';
+}
+
+function updateActiveAutoIndicator() {
+  const labelEl = document.getElementById('active-auto-label');
+  const deleteBtn = document.getElementById('delete-auto-btn');
+  const hasCurrentSaved = Boolean(currentAutoName && Object.prototype.hasOwnProperty.call(savedAutos, currentAutoName));
+
+  if (currentAutoName) {
+    labelEl.textContent = currentAutoName;
+    labelEl.title = currentAutoName;
+  } else {
+    labelEl.textContent = 'Unsaved Auto';
+    labelEl.title = 'Unsaved Auto';
+  }
+
+  deleteBtn.disabled = !hasCurrentSaved;
+}
+
+function buildAutoPayload(name) {
+  return {
+    name,
+    version: 1,
+    savedAt: new Date().toISOString(),
+    settings: {
+      speedMps: parseFloat(document.getElementById('speed-slider').value),
+      vectorsVisible,
+      autoBlendSegments,
+      lateralOffsetM: parseFloat(document.getElementById('offset-slider').value)
+    },
+    trajectories: JSON.parse(JSON.stringify(trajectories))
+  };
+}
+
+function downloadAutoJson(name, payload) {
+  const jsonStr = JSON.stringify(payload, null, 2);
+  const blob = new Blob([jsonStr], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `${sanitizeFileName(name)}.json`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function openSaveModal() {
+  const modal = document.getElementById('save-auto-modal');
+  const input = document.getElementById('auto-name-input');
+  input.value = currentAutoName || '';
+  modal.classList.add('open');
+  setTimeout(() => {
+    input.focus();
+    input.select();
+  }, 20);
+}
+
+function closeSaveModal() {
+  document.getElementById('save-auto-modal').classList.remove('open');
+}
+
+function saveCurrentAuto(rawName) {
+  const name = (rawName || '').trim();
+  if (!name) {
+    alert('Please enter a name for this auto.');
+    document.getElementById('auto-name-input').focus();
+    return;
+  }
+
+  const payload = buildAutoPayload(name);
+  savedAutos[name] = payload;
+  persistSavedAutosToStorage();
+
+  currentAutoName = name;
+  updateActiveAutoIndicator();
+  downloadAutoJson(name, payload);
+  closeSaveModal();
+}
+
+function deleteSavedAuto(name) {
+  if (!name || !Object.prototype.hasOwnProperty.call(savedAutos, name)) return;
+  const confirmed = confirm(`Delete saved auto "${name}"?`);
+  if (!confirmed) return;
+
+  delete savedAutos[name];
+  persistSavedAutosToStorage();
+
+  if (currentAutoName === name) {
+    currentAutoName = null;
+  }
+
+  updateActiveAutoIndicator();
+  renderSavedAutosList();
+}
+
+function renderSavedAutosList() {
+  const listEl = document.getElementById('saved-autos-list');
+  const names = Object.keys(savedAutos).sort((a, b) => a.localeCompare(b));
+
+  if (names.length === 0) {
+    listEl.innerHTML = `<div class="empty-autos-state">No saved autos yet.<br>Click <strong>Save Auto</strong> to name and export one as .json.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = '';
+  names.forEach(name => {
+    const item = savedAutos[name];
+    const segCount = Array.isArray(item.trajectories) ? item.trajectories.length : 0;
+    const savedDate = item.savedAt ? new Date(item.savedAt).toLocaleString() : '';
+
+    const row = document.createElement('div');
+    row.className = 'saved-auto-item';
+
+    const info = document.createElement('div');
+    info.className = 'saved-auto-info';
+
+    const title = document.createElement('span');
+    title.className = 'saved-auto-name';
+    title.textContent = name;
+
+    const meta = document.createElement('span');
+    meta.className = 'saved-auto-meta';
+    meta.textContent = `${segCount} segment${segCount === 1 ? '' : 's'}${savedDate ? ` • ${savedDate}` : ''}`;
+
+    info.appendChild(title);
+    info.appendChild(meta);
+
+    const actions = document.createElement('div');
+    actions.className = 'saved-auto-actions';
+
+    const loadBtn = document.createElement('button');
+    loadBtn.type = 'button';
+    loadBtn.className = 'btn-load-item';
+    loadBtn.textContent = 'Open';
+    loadBtn.addEventListener('click', () => loadAutoData(item, name));
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'btn-delete-item';
+    delBtn.textContent = '🗑';
+    delBtn.title = `Delete "${name}"`;
+    delBtn.addEventListener('click', () => deleteSavedAuto(name));
+
+    actions.appendChild(loadBtn);
+    actions.appendChild(delBtn);
+
+    row.appendChild(info);
+    row.appendChild(actions);
+    listEl.appendChild(row);
+  });
+}
+
+function openOpenModal() {
+  renderSavedAutosList();
+  document.getElementById('open-auto-modal').classList.add('open');
+}
+
+function closeOpenModal() {
+  document.getElementById('open-auto-modal').classList.remove('open');
+}
+
+function normalizeTrajectory(rawTraj) {
+  const defaultPts = [
+    { x: -1.0, y: -1.0, label: 'P0', color: '#10b981', locked: false },
+    { x: 0.0, y: 0.0, label: 'P1', color: '#38bdf8', locked: false },
+    { x: 1.0, y: 1.0, label: 'P2', color: '#f43f5e', locked: false }
+  ];
+
+  const pts = Array.isArray(rawTraj.points) && rawTraj.points.length >= 3
+    ? [0, 1, 2].map(i => ({
+        x: constrain(Number(rawTraj.points[i].x) || 0, -FIELD_SIZE_M / 2, FIELD_SIZE_M / 2),
+        y: constrain(Number(rawTraj.points[i].y) || 0, -FIELD_SIZE_M / 2, FIELD_SIZE_M / 2),
+        label: rawTraj.points[i].label || defaultPts[i].label,
+        color: rawTraj.points[i].color || defaultPts[i].color,
+        locked: Boolean(rawTraj.points[i].locked)
+      }))
+    : defaultPts;
+
+  return {
+    points: pts,
+    startHeadingMode: rawTraj.startHeadingMode || 'tangent',
+    startManualAngle: Number(rawTraj.startManualAngle) || 0,
+    transitionEnabled: Boolean(rawTraj.transitionEnabled),
+    endHeadingMode: rawTraj.endHeadingMode || 'tangent',
+    endManualAngle: Number(rawTraj.endManualAngle) || 0,
+    triggerDist: Math.max(0.05, Number(rawTraj.triggerDist) || 0.45),
+    waitTime: Math.max(0, Number(rawTraj.waitTime) || 0)
+  };
+}
+
+function loadAutoData(data, fallbackName = null) {
+  const rawList = Array.isArray(data)
+    ? data
+    : (data && Array.isArray(data.trajectories) ? data.trajectories : null);
+
+  if (!rawList) {
+    alert('Invalid auto JSON format: missing "trajectories" array.');
+    return;
+  }
+
+  trajectories = rawList.map(normalizeTrajectory);
+  currentAutoName = (data && typeof data.name === 'string' && data.name.trim())
+    ? data.name.trim()
+    : fallbackName;
+
+  if (data && data.settings && typeof data.settings === 'object') {
+    if (typeof data.settings.speedMps === 'number' && !isNaN(data.settings.speedMps)) {
+      const clampedSpeed = constrain(data.settings.speedMps, 0.1, 4.0);
+      document.getElementById('speed-slider').value = clampedSpeed;
+      document.getElementById('speed-display').innerText = `${clampedSpeed.toFixed(1)} m/s`;
+    }
+    if (typeof data.settings.vectorsVisible === 'boolean') {
+      vectorsVisible = data.settings.vectorsVisible;
+      const vecBtn = document.getElementById('toggle-vectors-btn');
+      vecBtn.innerText = vectorsVisible ? 'VECTORS: ON' : 'VECTORS: OFF';
+      vecBtn.classList.toggle('off', !vectorsVisible);
+    }
+    if (typeof data.settings.autoBlendSegments === 'boolean') {
+      autoBlendSegments = data.settings.autoBlendSegments;
+      document.getElementById('auto-blend-checkbox').checked = autoBlendSegments;
+    }
+    if (typeof data.settings.lateralOffsetM === 'number' && !isNaN(data.settings.lateralOffsetM)) {
+      const clampedOffset = constrain(data.settings.lateralOffsetM, -1.0, 1.0);
+      document.getElementById('offset-slider').value = clampedOffset;
+      document.getElementById('offset-display').innerText = clampedOffset.toFixed(2);
+    }
+  }
+
+  isPlaying = false;
+  updatePlayBtn();
+  resetPlaybackState();
+  updateActiveAutoIndicator();
+  updateUI();
+  closeOpenModal();
+}
+
+function setup() {
+  const size = computeCanvasSize();
+  const cnv = createCanvas(size, size);
+  cnv.parent('canvas-container');
+
+  updateActiveAutoIndicator();
+  updateUI();
+
+  // Auto Save / Open / Delete Controls
+  document.getElementById('save-auto-btn').onclick = openSaveModal;
+  document.getElementById('open-auto-btn').onclick = openOpenModal;
+  document.getElementById('delete-auto-btn').onclick = () => {
+    if (currentAutoName) {
+      deleteSavedAuto(currentAutoName);
+    }
+  };
+
+  document.getElementById('close-save-modal').onclick = closeSaveModal;
+  document.getElementById('cancel-save-modal').onclick = closeSaveModal;
+  document.getElementById('confirm-save-auto').onclick = () => {
+    saveCurrentAuto(document.getElementById('auto-name-input').value);
+  };
+  document.getElementById('auto-name-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      saveCurrentAuto(e.target.value);
+    } else if (e.key === 'Escape') {
+      closeSaveModal();
+    }
+  });
+
+  document.getElementById('close-open-modal').onclick = closeOpenModal;
+  document.getElementById('close-open-modal-btn').onclick = closeOpenModal;
+  document.getElementById('import-json-btn').onclick = () => {
+    document.getElementById('import-json-input').click();
+  };
+  document.getElementById('import-json-input').onchange = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        const nameFromFile = file.name.replace(/\.json$/i, '');
+        loadAutoData(parsed, nameFromFile);
+      } catch (err) {
+        alert('Could not parse JSON file.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  // Playback Controls
+  document.getElementById('play-btn').onclick = () => {
+    // If at the very end and user hits Play, restart automatically
+    if (!isPlaying && trajectories.length > 0) {
+      const atEnd = currentPathIndex >= trajectories.length - 1 && pathProgress >= 1 && waitTimer <= 0;
+      if (atEnd) {
+        resetPlaybackState();
+      }
+    }
+    isPlaying = !isPlaying;
+    updatePlayBtn();
+  };
+
+  document.getElementById('restart-btn').onclick = () => {
+    resetPlaybackState();
+    isPlaying = false;
+    updatePlayBtn();
+  };
+
+  document.getElementById('progress-scrubber').oninput = (e) => {
+    isPlaying = false;
+    updatePlayBtn();
+    setGlobalProgress(parseFloat(e.target.value));
+  };
+
+  document.getElementById('speed-slider').oninput = (e) => {
+    document.getElementById('speed-display').innerText = `${parseFloat(e.target.value).toFixed(1)} m/s`;
+  };
+
+  document.getElementById('toggle-vectors-btn').onclick = (e) => {
+    vectorsVisible = !vectorsVisible;
+    e.target.innerText = vectorsVisible ? 'VECTORS: ON' : 'VECTORS: OFF';
+    e.target.classList.toggle('off', !vectorsVisible);
+  };
+
+  document.getElementById('auto-blend-checkbox').onchange = (e) => {
+    autoBlendSegments = e.target.checked;
+  };
+
+  document.getElementById('offset-slider').oninput = (e) => {
+    document.getElementById('offset-display').innerText = parseFloat(e.target.value).toFixed(2);
+  };
+
+  document.getElementById('reset-offset-btn').onclick = () => {
+    document.getElementById('offset-slider').value = 0;
+    document.getElementById('offset-display').innerText = '0.00';
+  };
+
+  document.getElementById('add-curve-btn').onclick = () => addPath(false);
+  document.getElementById('add-linear-btn').onclick = () => addPath(true);
+}
+
+function windowResized() {
+  const size = computeCanvasSize();
+  resizeCanvas(size, size);
+}
+
+function resetPlaybackState() {
+  currentPathIndex = 0;
+  pathProgress = 0;
+  waitTimer = 0;
+  headingInitialized = false;
+  document.getElementById('progress-scrubber').value = 0;
+  document.getElementById('scrubber-display').innerText = '0%';
+}
+
+function addPath(isLinear) {
+  let startX = -0.8;
+  let startY = -0.8;
+
+  if (trajectories.length > 0) {
+    const lastP2 = trajectories[trajectories.length - 1].points[2];
+    startX = lastP2.x;
+    startY = lastP2.y;
+  }
+
+  // Keep new points comfortably inside the field bounds
+  const endX = constrain(startX + (startX > 0.6 ? -0.7 : 0.7), -1.65, 1.65);
+  const endY = constrain(startY + (startY > 0.6 ? -0.6 : 0.6), -1.65, 1.65);
+  const midX = isLinear ? (startX + endX) / 2 : constrain((startX + endX) / 2 + 0.35, -1.65, 1.65);
+  const midY = isLinear ? (startY + endY) / 2 : constrain((startY + endY) / 2 - 0.35, -1.65, 1.65);
+
+  trajectories.push({
+    points: [
+      { x: startX, y: startY, label: 'P0', color: '#10b981', locked: false },
+      { x: midX, y: midY, label: isLinear ? 'MID' : 'P1', color: isLinear ? '#64748b' : '#38bdf8', locked: isLinear },
+      { x: endX, y: endY, label: 'P2', color: '#f43f5e', locked: false }
+    ],
+    startHeadingMode: 'tangent',
+    startManualAngle: 0,
+    transitionEnabled: false,
+    endHeadingMode: 'tangent',
+    endManualAngle: 0,
+    triggerDist: 0.45,
+    waitTime: 0.0
+  });
+
+  updateUI();
+}
+
+function removePath(pIdx) {
+  trajectories.splice(pIdx, 1);
+  if (currentPathIndex >= trajectories.length) {
+    currentPathIndex = Math.max(0, trajectories.length - 1);
+    pathProgress = 0;
+    waitTimer = 0;
+  }
+  updateUI();
+}
+
+function handleManualCoord(pIdx, ptIdx, axis, val) {
+  const v = parseFloat(val);
+  if (isNaN(v)) return;
+  trajectories[pIdx].points[ptIdx][axis] = constrain(v, -FIELD_SIZE_M / 2, FIELD_SIZE_M / 2);
+  syncPoints(pIdx, ptIdx);
+}
+
+function syncPoints(pIdx, ptIdx) {
+  const p = trajectories[pIdx].points[ptIdx];
+  if (ptIdx === 2 && pIdx < trajectories.length - 1) {
+    trajectories[pIdx + 1].points[0].x = p.x;
+    trajectories[pIdx + 1].points[0].y = p.y;
+  }
+  if (ptIdx === 0 && pIdx > 0) {
+    trajectories[pIdx - 1].points[2].x = p.x;
+    trajectories[pIdx - 1].points[2].y = p.y;
+  }
+  trajectories.forEach(traj => {
+    if (traj.points[1].locked) {
+      traj.points[1].x = (traj.points[0].x + traj.points[2].x) / 2;
+      traj.points[1].y = (traj.points[0].y + traj.points[2].y) / 2;
+    }
+  });
+}
+
+function formatTrajectoryCode(traj) {
+  const controlPoint = traj.points[1];
+  const endPoint = traj.points[2];
+
+  if (controlPoint.locked) {
+    return `controller.setTarget(new Point(${endPoint.x.toFixed(2)}, ${endPoint.y.toFixed(2)}));`;
+  }
+
+  return [
+    'controller.setPath(new Path(',
+    'new BezierCurve (',
+    '    manager.localizer.getPose(),',
+    `    new Point(${controlPoint.x.toFixed(2)}, ${controlPoint.y.toFixed(2)}),`,
+    `    new Point(${endPoint.x.toFixed(2)}, ${endPoint.y.toFixed(2)})`,
+    ')));'
+  ].join('\n');
+}
+
+async function copyTrajectoryCode(pIdx, button) {
+  const traj = trajectories[pIdx];
+  if (!traj) return;
+
+  try {
+    await navigator.clipboard.writeText(formatTrajectoryCode(traj));
+    button.textContent = 'Copied!';
+    button.classList.add('copied');
+    window.setTimeout(() => {
+      if (!button.isConnected) return;
+      button.textContent = 'Copy';
+      button.classList.remove('copied');
+    }, 1200);
+  } catch (error) {
+    console.error('Could not copy trajectory code to clipboard:', error);
+    alert('Could not copy trajectory code. Check clipboard permissions and try again.');
+  }
+}
+
+function updateUI() {
+  const container = document.getElementById('paths-container');
+  container.innerHTML = '';
+
+  trajectories.forEach((traj, pIdx) => {
+    const isLinear = traj.points[1].locked;
+    const section = document.createElement('div');
+    section.id = `seg-card-${pIdx}`;
+    section.className = `segment-card ${isLinear ? 'linear-seg' : ''} ${pIdx === currentPathIndex ? 'active-seg' : ''}`;
+
+    const pointsHtml = traj.points.map((pt, ptIdx) => {
+      if (pt.locked && pt.label === 'MID') return '';
+      return `
+        <div class="point-row">
+          <span class="pt-dot" style="background:${pt.color};"></span>
+          <span class="pt-name" style="color:${pt.color};">${pt.label}</span>
+          <div class="coord-wrap">
+            <span>X</span>
+            <input type="number" step="0.05" value="${pt.x.toFixed(2)}"
+              oninput="handleManualCoord(${pIdx}, ${ptIdx}, 'x', this.value)">
+          </div>
+          <div class="coord-wrap">
+            <span>Y</span>
+            <input type="number" step="0.05" value="${pt.y.toFixed(2)}"
+              oninput="handleManualCoord(${pIdx}, ${ptIdx}, 'y', this.value)">
+          </div>
+        </div>`;
+    }).join('');
+
+    section.innerHTML = `
+      <div class="seg-top">
+        <div class="seg-badge">
+          <span>Segment ${pIdx + 1}</span>
+          <span class="seg-tag ${isLinear ? 'linear' : ''}">${isLinear ? 'LINEAR' : 'BEZIER'}</span>
+        </div>
+        <div class="seg-actions">
+          <button class="btn-copy" type="button" aria-label="Copy code for segment ${pIdx + 1}"
+            onclick="copyTrajectoryCode(${pIdx}, this)">Copy</button>
+          <button class="btn-remove" type="button" onclick="removePath(${pIdx})">✕ Remove</button>
+        </div>
+      </div>
+
+      ${pointsHtml}
+
+      <div class="heading-box">
+        <div class="point-row">
+          <span style="color:#94a3b8; width:68px;">Start Head:</span>
+          <select style="flex:1;" onchange="trajectories[${pIdx}].startHeadingMode=this.value; updateUI()">
+            <option value="tangent" ${traj.startHeadingMode === 'tangent' ? 'selected' : ''}>Tangent</option>
+            <option value="reverse-tangent" ${traj.startHeadingMode === 'reverse-tangent' ? 'selected' : ''}>Reverse Tangent</option>
+            <option value="manual" ${traj.startHeadingMode === 'manual' ? 'selected' : ''}>Manual (°)</option>
+          </select>
+          ${traj.startHeadingMode === 'manual' ? `
+            <div class="coord-wrap" style="max-width:66px;">
+              <input type="number" step="5" value="${traj.startManualAngle}"
+                oninput="trajectories[${pIdx}].startManualAngle=parseFloat(this.value)||0">
+              <span>°</span>
+            </div>` : ''}
+        </div>
+
+        <div class="point-row" style="margin-top:8px;">
+          <label class="checkbox-label">
+            <input type="checkbox" ${traj.transitionEnabled ? 'checked' : ''}
+              onchange="trajectories[${pIdx}].transitionEnabled=this.checked; updateUI()">
+            <span>End Heading Transition</span>
+          </label>
+        </div>
+
+        <div class="transition-panel ${traj.transitionEnabled ? '' : 'disabled-group'}">
+          <div class="point-row">
+            <span style="color:#94a3b8; width:62px;">End Head:</span>
+            <select style="flex:1;" onchange="trajectories[${pIdx}].endHeadingMode=this.value; updateUI()">
+              <option value="tangent" ${traj.endHeadingMode === 'tangent' ? 'selected' : ''}>Tangent</option>
+              <option value="reverse-tangent" ${traj.endHeadingMode === 'reverse-tangent' ? 'selected' : ''}>Reverse Tangent</option>
+              <option value="manual" ${traj.endHeadingMode === 'manual' ? 'selected' : ''}>Manual (°)</option>
+            </select>
+            ${traj.endHeadingMode === 'manual' ? `
+              <div class="coord-wrap" style="max-width:64px;">
+                <input type="number" step="5" value="${traj.endManualAngle}"
+                  oninput="trajectories[${pIdx}].endManualAngle=parseFloat(this.value)||0">
+                <span>°</span>
+              </div>` : ''}
+          </div>
+          <div class="point-row" style="margin-bottom:0;">
+            <span style="color:#94a3b8; width:62px;">Trigger:</span>
+            <div class="coord-wrap" style="max-width:85px;">
+              <input type="number" step="0.05" min="0.05" max="3.0" value="${traj.triggerDist}"
+                oninput="trajectories[${pIdx}].triggerDist=Math.max(0.05, parseFloat(this.value)||0.35)">
+              <span>m</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="point-row" style="margin-top:8px; margin-bottom:0;">
+          <span style="color:#10b981; width:68px; font-weight:600;">End Wait:</span>
+          <div class="coord-wrap" style="max-width:85px;">
+            <input type="number" step="0.1" min="0" value="${traj.waitTime || 0}"
+              oninput="trajectories[${pIdx}].waitTime=Math.max(0, parseFloat(this.value)||0)">
+            <span>s</span>
+          </div>
+        </div>
+      </div>
+    `;
+    container.appendChild(section);
+  });
+}
+
+function highlightActiveCard(idx) {
+  trajectories.forEach((_, i) => {
+    const el = document.getElementById(`seg-card-${i}`);
+    if (el) {
+      el.classList.toggle('active-seg', i === idx);
+    }
+  });
+}
+
+/**
+ * Draw clean procedural FTC field if biobuzz.png is unavailable
+ */
+function drawFieldBackground() {
+  if (bgImage) {
+    image(bgImage, 0, 0, width, height);
+    return;
+  }
+
+  background(17, 24, 39);
+
+  const tiles = 6;
+  const tilePx = width / tiles;
+
+  // Checkerboard foam tiles
+  for (let r = 0; r < tiles; r++) {
+    for (let c = 0; c < tiles; c++) {
+      noStroke();
+      fill((r + c) % 2 === 0 ? '#1e293b' : '#172033');
+      rect(c * tilePx, r * tilePx, tilePx, tilePx);
+    }
+  }
+
+  // Subtle tile seam grid
+  stroke(148, 163, 184, 32);
+  strokeWeight(1);
+  for (let i = 1; i < tiles; i++) {
+    line(i * tilePx, 0, i * tilePx, height);
+    line(0, i * tilePx, width, i * tilePx);
+  }
+
+  // Alliance Zones (Left = Red, Right = Blue)
+  noStroke();
+  fill(244, 63, 94, 24);
+  rect(0, 0, tilePx, height);
+  fill(56, 189, 248, 24);
+  rect(width - tilePx, 0, tilePx, height);
+
+  // Center Axes & Meter Markings
+  stroke(148, 163, 184, 70);
+  strokeWeight(1.5);
+  line(width / 2, 0, width / 2, height);
+  line(0, height / 2, width, height / 2);
+
+  // Origin crosshair
+  noFill();
+  stroke(56, 189, 248, 90);
+  ellipse(width / 2, height / 2, 18, 18);
+
+  // Coordinate labels
+  noStroke();
+  fill(148, 163, 184, 150);
+  textFont('JetBrains Mono');
+  textSize(10);
+  textAlign(LEFT, TOP);
+  text('(+1.83m, -1.83m)', 8, 8);
+  textAlign(RIGHT, BOTTOM);
+  text('(-1.83m, +1.83m)', width - 8, height - 8);
+}
+
+function draw() {
+  drawFieldBackground();
+
+  if (trajectories.length === 0) {
+    updateHUDEmpty();
+    return;
+  }
+
+  // Draw all trajectory curves
+  trajectories.forEach((traj, idx) => {
+    const isActive = idx === currentPathIndex;
+
+    // Outer glow for active segment
+    if (isActive) {
+      noFill();
+      stroke(56, 189, 248, 55);
+      strokeWeight(8);
+      beginShape();
+      for (let t = 0; t <= 1.0001; t += 0.025) {
+        const p = getBezierPoint(traj.points, Math.min(t, 1));
+        const s = mapMetersToPx(p.x, p.y);
+        vertex(s.x, s.y);
+      }
+      endShape();
+    }
+
+    // Core path stroke
+    noFill();
+    stroke(isActive ? color(56, 189, 248, 245) : color(148, 163, 184, 110));
+    strokeWeight(isActive ? 3 : 2);
+    beginShape();
+    for (let t = 0; t <= 1.0001; t += 0.025) {
+      const p = getBezierPoint(traj.points, Math.min(t, 1));
+      const s = mapMetersToPx(p.x, p.y);
+      vertex(s.x, s.y);
+    }
+    endShape();
+
+    // Control polygon guide lines
+    if (!traj.points[1].locked) {
+      stroke(148, 163, 184, isActive ? 75 : 35);
+      strokeWeight(1);
+      const p0 = mapMetersToPx(traj.points[0].x, traj.points[0].y);
+      const p1 = mapMetersToPx(traj.points[1].x, traj.points[1].y);
+      const p2 = mapMetersToPx(traj.points[2].x, traj.points[2].y);
+      line(p0.x, p0.y, p1.x, p1.y);
+      line(p1.x, p1.y, p2.x, p2.y);
+    }
+  });
+
+  const speedMps = parseFloat(document.getElementById('speed-slider').value);
+
+  // Advance Playback Simulation
+  if (isPlaying && currentPathIndex < trajectories.length) {
+    const dt = Math.min(deltaTime / 1000, 0.05); // Real elapsed frame time in seconds
+    const moveDist = speedMps * dt;
+    const currentTraj = trajectories[currentPathIndex];
+
+    if (pathProgress < 1) {
+      const deriv = getBezierDerivative(currentTraj.points, pathProgress);
+      const mag = Math.hypot(deriv.x, deriv.y);
+      pathProgress += mag > 1e-5 ? moveDist / mag : 0.02;
+
+      if (pathProgress >= 1) {
+        pathProgress = 1;
+        waitTimer = currentTraj.waitTime || 0;
+      }
+    } else if (waitTimer > 0) {
+      waitTimer = Math.max(0, waitTimer - dt);
+    } else if (currentPathIndex < trajectories.length - 1) {
+      currentPathIndex++;
+      pathProgress = 0;
+      highlightActiveCard(currentPathIndex);
+    }
+
+    const done = currentPathIndex >= trajectories.length - 1 && pathProgress >= 1 && waitTimer <= 0;
+    if (done) {
+      isPlaying = false;
+      updatePlayBtn();
+    }
+
+    const globalProg = getGlobalProgress();
+    document.getElementById('progress-scrubber').value = globalProg;
+    document.getElementById('scrubber-display').innerText = `${Math.round(globalProg * 100)}%`;
+  }
+
+  // Compute and render the robot
+  processAndDrawRobot(currentPathIndex, pathProgress, vectorsVisible);
+
+  // Draw interactive control points on top
+  drawControlPoints();
+}
+
+/**
+ * Resolves the nominal heading (radians) at parameter t along a segment
+ */
+function getNominalHeadingAt(traj, t) {
+  const deriv = getBezierDerivative(traj.points, t);
+  if (traj.startHeadingMode === 'tangent') return Math.atan2(deriv.y, deriv.x);
+  if (traj.startHeadingMode === 'reverse-tangent') return Math.atan2(deriv.y, deriv.x) + Math.PI;
+  return radians(traj.startManualAngle || 0);
+}
+
+/**
+ * Resolves the target exit heading (radians) of a segment
+ */
+function getSegmentTargetExitHeading(traj) {
+  const endDeriv = getBezierDerivative(traj.points, 1.0);
+  if (traj.endHeadingMode === 'tangent') return Math.atan2(endDeriv.y, endDeriv.x);
+  if (traj.endHeadingMode === 'reverse-tangent') return Math.atan2(endDeriv.y, endDeriv.x) + Math.PI;
+  return radians(traj.endManualAngle || 0);
+}
+
+/**
+ * Computes continuous, artifact-free heading across segments and during waits
+ */
+function computeContinuousHeading(pathIdx, progress) {
+  const traj = trajectories[pathIdx];
+  const segDist = getSegmentDistance(trajectories, pathIdx, progress);
+
+  // 1. Determine the effective entry heading for this segment.
+  // If coming from a previous segment, inherit its actual exit heading so t=0 never jumps!
+  let baseHeading = getNominalHeadingAt(traj, progress);
+  if (pathIdx > 0 && autoBlendSegments) {
+    const prevTraj = trajectories[pathIdx - 1];
+    const prevExitHeading = prevTraj.transitionEnabled
+      ? getSegmentTargetExitHeading(prevTraj)
+      : getNominalHeadingAt(prevTraj, 1.0);
+
+    // Smoothly blend from the previous segment's exit heading into this segment's nominal heading
+    // over the first 0.35m (or first 35% of segment)
+    const totalSegLen = Math.max(0.001, getSegmentDistance(trajectories, pathIdx, 0));
+    const traveled = totalSegLen - segDist;
+    const entryBlendDist = Math.min(0.35, totalSegLen * 0.45);
+    if (entryBlendDist > 0.001 && traveled < entryBlendDist) {
+      const entryAlpha = smoothStep(traveled / entryBlendDist);
+      baseHeading = lerpAngle(prevExitHeading, baseHeading, entryAlpha);
+    }
+  }
+
+  let finalH = baseHeading;
+
+  // 2. End-of-segment heading transition
+  if (traj.transitionEnabled) {
+    const targetEndH = getSegmentTargetExitHeading(traj);
+    const trig = Math.max(0.01, traj.triggerDist || 0.4);
+    if (segDist < trig) {
+      const blend = smoothStep(constrain(1 - segDist / trig, 0, 1));
+      finalH = lerpAngle(baseHeading, targetEndH, blend);
+    }
+  } else if (autoBlendSegments && pathIdx < trajectories.length - 1) {
+    // Even if manual transition is unchecked, smoothly pre-align toward next segment's start heading
+    // across the final 0.35m of the current segment so corners never snap!
+    const nextTraj = trajectories[pathIdx + 1];
+    const nextStartH = getNominalHeadingAt(nextTraj, 0.0);
+    const totalSegLen = Math.max(0.001, getSegmentDistance(trajectories, pathIdx, 0));
+    const exitBlendDist = Math.min(0.35, totalSegLen * 0.45);
+    if (exitBlendDist > 0.001 && segDist < exitBlendDist) {
+      const exitAlpha = smoothStep(constrain(1 - segDist / exitBlendDist, 0, 1));
+      finalH = lerpAngle(baseHeading, nextStartH, exitAlpha);
+    }
+  }
+
+  // 3. If waiting at the end of a segment before the next segment starts,
+  // smoothly finish aligning heading during waitTime toward the next segment's entry heading.
+  if (progress >= 1 && waitTimer > 0 && (traj.waitTime || 0) > 0 && pathIdx < trajectories.length - 1) {
+    const nextTraj = trajectories[pathIdx + 1];
+    const nextStartH = getNominalHeadingAt(nextTraj, 0.0);
+    const waitProgress = constrain(1 - waitTimer / traj.waitTime, 0, 1);
+    finalH = lerpAngle(finalH, nextStartH, smoothStep(waitProgress));
+  }
+
+  currentResolvedHeading = finalH;
+  headingInitialized = true;
+  return finalH;
+}
+
+function smoothStep(x) {
+  const t = constrain(x, 0, 1);
+  return t * t * (3 - 2 * t);
+}
+
+function processAndDrawRobot(pathIdx, progress, showVectors) {
+  const offsetM = parseFloat(document.getElementById('offset-slider').value);
+  const speedMps = parseFloat(document.getElementById('speed-slider').value);
+
+  const traj = trajectories[pathIdx];
+  const segDist = getSegmentDistance(trajectories, pathIdx, progress);
+
+  const curvePos = getBezierPoint(traj.points, progress);
+  const deriv = getBezierDerivative(traj.points, progress);
+
+  const derivMag = Math.hypot(deriv.x, deriv.y);
+  let normX = 0;
+  let normY = 0;
+  if (derivMag > 0) {
+    normX = -deriv.y / derivMag;
+    normY = deriv.x / derivMag;
+  }
+
+  // Apply lateral path offset along the unit normal
+  const robotMx = curvePos.x + normX * offsetM;
+  const robotMy = curvePos.y + normY * offsetM;
+
+  // Compute continuous heading across segment transitions
+  const finalH = computeContinuousHeading(pathIdx, progress);
+
+  // Update Floating Telemetry HUD
+  document.getElementById('hud-seg-idx').innerText = `${pathIdx + 1} / ${trajectories.length}`;
+
+  let deg = (degrees(finalH) % 360 + 360) % 360;
+  if (deg > 180) deg -= 360;
+  document.getElementById('hud-heading').innerText = `${deg.toFixed(1)}°`;
+
+  if (progress >= 1 && waitTimer > 0) {
+    document.getElementById('hud-seg-dist').innerText = `0.00m`;
+    document.getElementById('hud-status').innerText = `WAIT ${waitTimer.toFixed(1)}s`;
+    document.getElementById('hud-status').style.color = '#f59e0b';
+  } else if (pathIdx >= trajectories.length - 1 && progress >= 1) {
+    document.getElementById('hud-seg-dist').innerText = `0.00m`;
+    document.getElementById('hud-status').innerText = `COMPLETE`;
+    document.getElementById('hud-status').style.color = '#10b981';
+  } else {
+    document.getElementById('hud-seg-dist').innerText = `${segDist.toFixed(2)}m`;
+    document.getElementById('hud-status').innerText = isPlaying ? `ACTIVE` : `PAUSED`;
+    document.getElementById('hud-status').style.color = isPlaying ? '#38bdf8' : '#94a3b8';
+  }
+
+  drawRobot(robotMx, robotMy, finalH, deriv, speedMps, curvePos, offsetM, showVectors);
+}
+
+function drawRobot(mx, my, h, deriv, speed, curvePos, offsetM, showVectors) {
+  const pos = mapMetersToPx(mx, my);
+  const rPx = (ROBOT_SIZE_M / FIELD_SIZE_M) * width;
+
+  // Draw dotted offset tether if offset != 0
+  if (Math.abs(offsetM) > 0.005) {
+    const curveScreen = mapMetersToPx(curvePos.x, curvePos.y);
+    stroke(244, 63, 94, 150);
+    strokeWeight(1.5);
+    drawingContext.setLineDash([4, 4]);
+    line(curveScreen.x, curveScreen.y, pos.x, pos.y);
+    drawingContext.setLineDash([]);
+  }
+
+  push();
+  translate(pos.x, pos.y);
+  // Field coordinate mapping: +X is up and +Y is left on screen.
+  // So heading angle h=0 (+X) points up, with positive angles rotating counter-clockwise.
+  rotate(-HALF_PI - h);
+
+  if (robotImg) {
+    imageMode(CENTER);
+    image(robotImg, 0, 0, rPx, rPx);
+  } else {
+    // High-detail vector top-down FTC mecanum robot chassis fallback
+    rectMode(CENTER);
+
+    // Drop shadow
+    noStroke();
+    fill(0, 0, 0, 110);
+    rect(2, 4, rPx, rPx, 8);
+
+    // 4 Mecanum Wheels
+    const wheelW = rPx * 0.24;
+    const wheelH = rPx * 0.14;
+    const wx = rPx * 0.34;
+    const wy = rPx * 0.48;
+    fill('#0f172a');
+    stroke('#475569');
+    strokeWeight(1.2);
+    rect(-wx, -wy, wheelW, wheelH, 3);
+    rect(wx, -wy, wheelW, wheelH, 3);
+    rect(-wx, wy, wheelW, wheelH, 3);
+    rect(wx, wy, wheelW, wheelH, 3);
+
+    // Main Chassis Frame
+    fill('#1e293b');
+    stroke('#38bdf8');
+    strokeWeight(2);
+    rect(0, 0, rPx * 0.86, rPx * 0.86, 7);
+
+    // Inner Electronics / Intake Bay
+    fill('#0f172a');
+    noStroke();
+    rect(-rPx * 0.05, 0, rPx * 0.56, rPx * 0.56, 4);
+
+    // Forward Direction Chevron
+    fill('#10b981');
+    triangle(
+      rPx * 0.32, 0,
+      rPx * 0.08, -rPx * 0.16,
+      rPx * 0.08, rPx * 0.16
+    );
+  }
+
+  // Forward nose indicator dot
+  fill('#f43f5e');
+  noStroke();
+  ellipse(rPx * 0.44, 0, 7, 7);
+  pop();
+
+  // Draw Velocity & Correction Vectors
+  if (showVectors) {
+    const curveScreen = mapMetersToPx(curvePos.x, curvePos.y);
+    const offsetPx = Math.abs(offsetM) * (width / FIELD_SIZE_M);
+    const toCurveDx = curveScreen.x - pos.x;
+    const toCurveDy = curveScreen.y - pos.y;
+    const toCurveDist = Math.max(0.001, Math.hypot(toCurveDx, toCurveDy));
+
+    // 1. Cross-track Correction Vector (Magenta/Rose)
+    const corrDx = (toCurveDx / toCurveDist) * offsetPx;
+    const corrDy = (toCurveDy / toCurveDist) * offsetPx;
+    const corrEndX = pos.x + corrDx;
+    const corrEndY = pos.y + corrDy;
+    drawArrow(pos.x, pos.y, corrEndX, corrEndY, color('#f43f5e'));
+
+    // 2. Path Tangent Velocity Vector (Yellow)
+    // Field +X maps up and +Y maps left on screen.
+    const scale = width / FIELD_SIZE_M;
+    const tanPxX = -deriv.y * scale;
+    const tanPxY = -deriv.x * scale;
+    const tanPxMag = Math.max(0.001, Math.hypot(tanPxX, tanPxY));
+    const pathVecLen = speed * 32;
+    const pathDx = (tanPxX / tanPxMag) * pathVecLen;
+    const pathDy = (tanPxY / tanPxMag) * pathVecLen;
+    const pathEndX = pos.x + pathDx;
+    const pathEndY = pos.y + pathDy;
+    drawArrow(pos.x, pos.y, pathEndX, pathEndY, color('#facc15'));
+
+    // 3. Resultant Vector (Cyan)
+    const resEndX = pos.x + corrDx + pathDx;
+    const resEndY = pos.y + corrDy + pathDy;
+    drawArrow(pos.x, pos.y, resEndX, resEndY, color('#38bdf8'));
+  }
+}
+
+function drawControlPoints() {
+  hoverPoint = null;
+
+  trajectories.forEach((t, pi) => {
+    t.points.forEach((pt, pti) => {
+      if (pt.locked) return;
+      const p = mapMetersToPx(pt.x, pt.y);
+      const isHovered = dist(mouseX, mouseY, p.x, p.y) < 14;
+      const isDragged = draggingPoint && draggingPoint.pi === pi && draggingPoint.pti === pti;
+
+      if (isHovered || isDragged) {
+        hoverPoint = { pi, pti, pt, px: p.x, py: p.y };
+        noFill();
+        stroke(pt.color);
+        strokeWeight(2);
+        ellipse(p.x, p.y, 20, 20);
+      }
+
+      fill(pt.color);
+      stroke('#0f172a');
+      strokeWeight(2);
+      ellipse(p.x, p.y, isHovered || isDragged ? 12 : 10);
+    });
+  });
+
+  // Coordinate tooltip when hovering or dragging a point
+  if (hoverPoint) {
+    const labelText = `S${hoverPoint.pi + 1}·${hoverPoint.pt.label} (${hoverPoint.pt.x.toFixed(2)}, ${hoverPoint.pt.y.toFixed(2)})`;
+    textFont('JetBrains Mono');
+    textSize(11);
+    const tw = textWidth(labelText) + 14;
+    const tx = constrain(hoverPoint.px + 12, 8, width - tw - 8);
+    const ty = constrain(hoverPoint.py - 26, 8, height - 28);
+
+    fill(15, 23, 42, 235);
+    stroke(56, 189, 248, 140);
+    strokeWeight(1);
+    rect(tx, ty, tw, 22, 6);
+
+    noStroke();
+    fill('#f8fafc');
+    textAlign(LEFT, CENTER);
+    text(labelText, tx + 7, ty + 11);
+  }
+}
+
+function drawArrow(x1, y1, x2, y2, col) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  if (len < 2) return;
+
+  stroke(col);
+  strokeWeight(2.5);
+  fill(col);
+  line(x1, y1, x2, y2);
+
+  push();
+  translate(x2, y2);
+  rotate(Math.atan2(dy, dx));
+  const hs = Math.min(10, len * 0.38);
+  triangle(0, 0, -hs, -hs * 0.45, -hs, hs * 0.45);
+  pop();
+}
+
+/**
+ * Shortest-path angular interpolation in radians
+ */
+function lerpAngle(a, b, t) {
+  const diff = (((b - a + Math.PI) % TWO_PI) + TWO_PI) % TWO_PI - Math.PI;
+  return a + diff * t;
+}
+
+/**
+ * Quadratic Bezier position at parameter t in [0, 1]
+ */
+function getBezierPoint(pts, t) {
+  const mt = 1 - t;
+  return {
+    x: mt * mt * pts[0].x + 2 * mt * t * pts[1].x + t * t * pts[2].x,
+    y: mt * mt * pts[0].y + 2 * mt * t * pts[1].y + t * t * pts[2].y
+  };
+}
+
+/**
+ * Quadratic Bezier first derivative (tangent vector) at parameter t in [0, 1]
+ */
+function getBezierDerivative(pts, t) {
+  const mt = 1 - t;
+  return {
+    x: 2 * mt * (pts[1].x - pts[0].x) + 2 * t * (pts[2].x - pts[1].x),
+    y: 2 * mt * (pts[1].y - pts[0].y) + 2 * t * (pts[2].y - pts[1].y)
+  };
+}
+
+function getSegmentDistance(trajs, idx, startT) {
+  const traj = trajs[idx];
+  let total = 0;
+  let prev = getBezierPoint(traj.points, startT);
+  for (let t = startT + 0.01; t <= 1.001; t += 0.01) {
+    const curr = getBezierPoint(traj.points, Math.min(t, 1));
+    total += dist(prev.x, prev.y, curr.x, curr.y);
+    prev = curr;
+  }
+  return total;
+}
+
+function setGlobalProgress(t) {
+  if (trajectories.length === 0) return;
+  const scaled = t * trajectories.length;
+  currentPathIndex = Math.floor(constrain(scaled, 0, trajectories.length - 0.0001));
+  pathProgress = constrain(scaled - currentPathIndex, 0, 1);
+  waitTimer = 0;
+  document.getElementById('scrubber-display').innerText = `${Math.round(t * 100)}%`;
+  highlightActiveCard(currentPathIndex);
+}
+
+function getGlobalProgress() {
+  if (trajectories.length === 0) return 0;
+  return constrain((currentPathIndex + pathProgress) / trajectories.length, 0, 1);
+}
+
+function updateHUDEmpty() {
+  document.getElementById('hud-seg-idx').innerText = '0 / 0';
+  document.getElementById('hud-seg-dist').innerText = '0.00m';
+  document.getElementById('hud-heading').innerText = '0.0°';
+  document.getElementById('hud-status').innerText = 'NO PATH';
+}
+
+// Coordinate conversions: Field X is vertical (top-to-bottom), Field Y is horizontal (left-to-right)
+function mapMetersToPx(mx, my) {
+  return {
+    x: map(my, FIELD_SIZE_M / 2, -FIELD_SIZE_M / 2, 0, width),
+    y: map(mx, FIELD_SIZE_M / 2, -FIELD_SIZE_M / 2, 0, height)
+  };
+}
+
+function mapPxToMeters(px, py) {
+  return {
+    y: constrain(map(px, 0, width, FIELD_SIZE_M / 2, -FIELD_SIZE_M / 2), -FIELD_SIZE_M / 2, FIELD_SIZE_M / 2),
+    x: constrain(map(py, 0, height, FIELD_SIZE_M / 2, -FIELD_SIZE_M / 2), -FIELD_SIZE_M / 2, FIELD_SIZE_M / 2)
+  };
+}
+
+function mousePressed() {
+  for (let pi = 0; pi < trajectories.length; pi++) {
+    const pts = trajectories[pi].points;
+    for (let pti = 0; pti < pts.length; pti++) {
+      if (pts[pti].locked) continue;
+      const screenPt = mapMetersToPx(pts[pti].x, pts[pti].y);
+      if (dist(mouseX, mouseY, screenPt.x, screenPt.y) < 16) {
+        draggingPoint = { pi, pti };
+        return;
+      }
+    }
+  }
+}
+
+function mouseDragged() {
+  if (!draggingPoint) return;
+  const m = mapPxToMeters(mouseX, mouseY);
+  trajectories[draggingPoint.pi].points[draggingPoint.pti].x = m.x;
+  trajectories[draggingPoint.pi].points[draggingPoint.pti].y = m.y;
+  syncPoints(draggingPoint.pi, draggingPoint.pti);
+  updateUI();
+}
+
+function mouseReleased() {
+  draggingPoint = null;
+}
+
+function updatePlayBtn() {
+  const btn = document.getElementById('play-btn');
+  btn.innerText = isPlaying ? '❚❚ PAUSE' : '▶ PLAY';
+  btn.classList.toggle('paused', isPlaying);
+}
+</script>
+</body>
+</html>

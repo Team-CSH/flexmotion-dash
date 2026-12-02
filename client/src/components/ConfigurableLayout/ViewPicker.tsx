@@ -26,9 +26,18 @@ type ViewPickerProps = {
 
 const Container = (props: PropsWithChildren<ViewPickerProps>) => (
   <div
-    className="pointer-events-none fixed grid grid-cols-2 gap-x-6 gap-y-5"
+    className={clsx(
+      'fixed z-[60] grid max-h-[70vh] w-96 max-w-[calc(100vw-2rem)] grid-cols-2 gap-2 overflow-y-auto rounded-lg border border-slate-300 bg-white p-3 text-slate-800 shadow-lg transition-[opacity,transform] duration-200 dark:border-[#3b4447] dark:bg-[#1c2224] dark:text-slate-100',
+      props.isOpen
+        ? 'pointer-events-auto translate-y-0 scale-100 opacity-100'
+        : 'pointer-events-none translate-y-2 scale-95 opacity-0',
+    )}
     style={{ bottom: props.bottom, right: props.right }}
   >
+    <div className="col-span-2 flex items-center justify-between border-b border-slate-200 px-1 pb-2 dark:border-slate-800">
+      <h2 className="m-0 text-sm font-semibold">Add a module</h2>
+      <span className="text-xs text-slate-400">{listContent.length} views</span>
+    </div>
     {props.children}
   </div>
 );
@@ -47,16 +56,10 @@ const CardButton = ({
   JSX.IntrinsicElements['button']) => (
   <button
     className={clsx(
-      'flex transform items-center justify-start',
-      'rounded bg-white px-4 py-4 shadow-md',
-      'border border-gray-300 transition hover:border-gray-500 hover:shadow-lg',
-      'ring-2 ring-transparent hover:-translate-y-0.5',
-      'focus:-translate-y-0.5 focus:border-0 focus:outline-none',
-      'dark:border-slate-500/70 dark:bg-slate-700 dark:hover:border-slate-300',
-      'dark:shadow-slate-400/10 dark:hover:shadow-slate-400/20',
+      'group flex min-w-0 items-center justify-start rounded-md border border-slate-300 bg-slate-50 px-3 py-2.5 text-left transition-colors hover:border-primary-500 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/30 disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#3b4447] dark:bg-[#252b2d] dark:text-slate-200 dark:hover:border-primary-400 dark:hover:bg-[#30383a]',
       isOpen
-        ? 'pointer-events-auto scale-100 opacity-100'
-        : 'pointer-events-none scale-75 opacity-0',
+        ? 'pointer-events-auto opacity-100'
+        : 'pointer-events-none opacity-0',
       customStyles,
     )}
     style={{
@@ -73,92 +76,92 @@ const listContent = [
     title: 'OpMode View',
     view: ConfigurableView.OPMODE_VIEW,
     icon: <WidgetIcon className="h-6 w-6 text-white" />,
-    customStyles: 'focus:ring-red-600',
-    iconBg: 'bg-red-500',
+    customStyles: 'focus:ring-slate-500',
+    iconBg: 'bg-slate-600',
   },
   {
     title: 'Field View',
     view: ConfigurableView.FIELD_VIEW,
     icon: <ApiIcon className="h-7 w-7 rotate-45 transform text-white" />,
-    customStyles: 'focus:ring-blue-600',
-    iconBg: 'bg-blue-500',
+    customStyles: 'focus:ring-slate-500',
+    iconBg: 'bg-slate-600',
   },
   {
     title: 'Graph View',
     view: ConfigurableView.GRAPH_VIEW,
     icon: <ChartIcon className="h-6 w-6 text-white" />,
-    customStyles: 'focus:ring-green-600',
-    iconBg: 'bg-green-500',
+    customStyles: 'focus:ring-slate-500',
+    iconBg: 'bg-slate-600',
   },
   {
     title: 'Config View',
     view: ConfigurableView.CONFIG_VIEW,
     icon: <SettingsIcon className="h-6 w-6 text-white" />,
-    customStyles: 'focus:ring-orange-600',
-    iconBg: 'bg-orange-500',
+    customStyles: 'focus:ring-slate-500',
+    iconBg: 'bg-slate-600',
   },
   {
     title: 'Telemetry View',
     view: ConfigurableView.TELEMETRY_VIEW,
     icon: <ListIcon className="h-7 w-7 text-white" />,
-    customStyles: 'focus:ring-yellow-600',
-    iconBg: 'bg-yellow-500',
+    customStyles: 'focus:ring-slate-500',
+    iconBg: 'bg-slate-600',
   },
   {
     title: 'Logging View',
     view: ConfigurableView.LOGGING_VIEW,
     icon: <SubjectIcon className="h-6 w-6 text-white" />,
-    customStyles: 'focus:ring-ping-600',
-    iconBg: 'bg-pink-500',
+    customStyles: 'focus:ring-slate-500',
+    iconBg: 'bg-slate-600',
   },
   {
     title: 'Camera View',
     view: ConfigurableView.CAMERA_VIEW,
     icon: <CameraIcon className="h-5 w-5 text-white" />,
-    customStyles: 'focus:ring-purple-600',
-    iconBg: 'bg-purple-500',
+    customStyles: 'focus:ring-slate-500',
+    iconBg: 'bg-slate-600',
   },
   {
     title: 'Hardware View',
     view: ConfigurableView.HARDWARE_VIEW,
     icon: <HardwareIcon className="h-6 w-6 text-white" />,
-    customStyles: 'focus:ring-indigo-600',
-    iconBg: 'bg-indigo-500',
+    customStyles: 'focus:ring-slate-500',
+    iconBg: 'bg-slate-600',
   },
   {
     title: 'Recorder View',
     view: ConfigurableView.RECORDER_VIEW,
     icon: <CameraIcon className="h-6 w-6 text-white" />,
-    customStyles: 'focus:ring-green-600',
-    iconBg: 'bg-green-500',
+    customStyles: 'focus:ring-slate-500',
+    iconBg: 'bg-slate-600',
   },
   {
     title: 'Hardware Config View',
     view: ConfigurableView.HARDWARE_CONFIG_VIEW,
     icon: <SettingsIcon className="h-6 w-6 text-white" />,
-    customStyles: 'focus:ring-teal-600',
-    iconBg: 'bg-teal-500',
+    customStyles: 'focus:ring-slate-500',
+    iconBg: 'bg-slate-600',
   },
   {
     title: 'Gamepad View',
     view: ConfigurableView.GAMEPAD_VIEW,
     icon: <GamepadIcon className="h-6 w-6 text-white" />,
-    customStyles: 'focus:ring-cyan-600',
-    iconBg: 'bg-cyan-500',
+    customStyles: 'focus:ring-slate-500',
+    iconBg: 'bg-slate-600',
   },
   {
     title: 'Error View',
     view: ConfigurableView.ERROR_VIEW,
     icon: <ExclamationIcon className="h-5 w-5 text-white" />,
-    customStyles: 'focus:ring-red-600',
-    iconBg: 'bg-red-500',
+    customStyles: 'focus:ring-slate-500',
+    iconBg: 'bg-slate-600',
   },
   {
     title: 'Limelight View',
     view: ConfigurableView.LIMELIGHT_VIEW,
     icon: <CameraIcon className="h-5 w-5 text-white" />,
-    customStyles: 'focus:ring-lime-600',
-    iconBg: 'bg-lime-500',
+    customStyles: 'focus:ring-slate-500',
+    iconBg: 'bg-slate-600',
   },
 ];
 
@@ -168,18 +171,20 @@ const ViewPicker = (props: ViewPickerProps) => {
       {listContent.map((item, index) => (
         <CardButton
           key={item.title}
-          {...props}
+          isOpen={props.isOpen}
           index={index}
           customStyles={item.customStyles}
           onClick={() => props.onClick(item.view)}
           disabled={!props.isOpen || props.disabledViews?.has(item.view)}
         >
           <>
-            <div className={`flex-center mr-3  h-8 w-8 rounded ${item.iconBg}`}>
+            <div
+              className={`flex-center mr-3 h-9 w-9 shrink-0 rounded-md border border-slate-500 ${item.iconBg}`}
+            >
               {cloneElement(item.icon)}
             </div>
-            <div className="flex flex-col items-start">
-              <h3 className="mt-0 text-lg font-medium leading-4">
+            <div className="flex min-w-0 flex-col items-start">
+              <h3 className="m-0 w-full truncate text-xs font-semibold tracking-wide">
                 {item.title}
               </h3>
             </div>

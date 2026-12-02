@@ -5,90 +5,46 @@ import ToolTip from '@/components/ToolTip';
 
 type RadialFabChildProps = {
   className?: string;
-
-  fineAdjustIconX?: string;
-  fineAdjustIconY?: string;
-
-  angle: number;
-  openMargin?: string;
-
   isOpen?: boolean;
-
   toolTipText?: string;
 };
 
 const ButtonContainer = forwardRef<
   HTMLButtonElement,
-  RadialFabChildProps & JSX.IntrinsicElements['button']
->(
-  (
-    { angle, openMargin = '0', isOpen = false, className, children, ...props },
-    ref,
-  ) => {
-    const displacementX = `calc(${
-      isOpen ? Math.cos(angle) : 0
-    } * ${openMargin} - 50%)`;
-    const displacementY = `calc(${
-      isOpen ? Math.sin(angle) : 0
-    } * ${openMargin} - 50%)`;
-
-    return (
-      <button
-        ref={ref}
-        className={`flex-center absolute top-1/2 left-1/2 z-[-1] rounded-full outline-none transition focus:outline-none ${className}`}
-        style={{
-          transform: `translate(${displacementX}, ${displacementY})`,
-        }}
-        {...props}
-      >
-        {children}
-      </button>
-    );
-  },
-);
-ButtonContainer.displayName = 'ButtonContainer';
-
-const Icon = ({
-  fineAdjustIconX = '0',
-  fineAdjustIconY = '0',
-  isOpen,
-  children,
-  ...props
-}: PropsWithChildren<
-  Pick<RadialFabChildProps, 'fineAdjustIconX' | 'fineAdjustIconY' | 'isOpen'>
->) => (
-  <div
-    className="transition-transform duration-300"
+  Omit<RadialFabChildProps, 'toolTipText'> & JSX.IntrinsicElements['button']
+>(({ isOpen = false, className, children, style, ...props }, ref) => (
+  <button
+    ref={ref}
+    className={`flex-center relative shrink-0 overflow-hidden rounded-xl transition-all duration-200 ${
+      isOpen
+        ? 'scale-100 opacity-100'
+        : 'pointer-events-none scale-75 opacity-0'
+    } ${className}`}
     style={{
-      transform: `translate(${fineAdjustIconX}, ${fineAdjustIconY}) rotate(${
-        isOpen ? 0 : 90
-      }deg)`,
+      ...style,
+      width: isOpen ? '3rem' : 0,
+      height: isOpen ? '3rem' : 0,
     }}
+    aria-hidden={!isOpen}
+    tabIndex={isOpen ? undefined : -1}
     {...props}
   >
     {children}
-  </div>
-);
+  </button>
+));
+ButtonContainer.displayName = 'ButtonContainer';
 
 const RadialFabChild = ({
   toolTipText = '',
-  fineAdjustIconX,
-  fineAdjustIconY,
   ...props
 }: PropsWithChildren<RadialFabChildProps> &
   JSX.IntrinsicElements['button']) => {
-  const buttonRef = useRef(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const isShowingTooltip = useDelayedTooltip(0.5, buttonRef);
 
   return (
     <ButtonContainer {...props} ref={buttonRef}>
-      <Icon
-        fineAdjustIconX={fineAdjustIconX}
-        fineAdjustIconY={fineAdjustIconY}
-        isOpen={props.isOpen}
-      >
-        {props.children}
-      </Icon>
+      {props.children}
       {toolTipText !== '' && (
         <ToolTip isShowing={isShowingTooltip} hoverRef={buttonRef}>
           {toolTipText}

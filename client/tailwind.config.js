@@ -38,7 +38,8 @@ module.exports = {
         },
       },
       fontFamily: {
-        sans: ['Roboto'],
+        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        mono: ['JetBrains Mono', 'SFMono-Regular', 'monospace'],
       },
     },
   },

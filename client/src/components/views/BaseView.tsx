@@ -13,9 +13,11 @@ const BaseView = forwardRef<
   <div
     ref={ref}
     className={clsx(
-      'flex h-full flex-col overflow-hidden bg-white transition-shadow',
-      isUnlocked ? 'select-none rounded-md shadow-md' : '',
-      'dark:bg-slate-900',
+      'bg-primary-50/55 border-primary-400/55 flex h-full flex-col overflow-hidden rounded-md border shadow-sm transition-colors',
+      isUnlocked
+        ? 'select-none border-dashed border-slate-400 dark:border-slate-500'
+        : '',
+      'dark:border-primary-500/50 dark:bg-primary-900/30 dark:shadow-none',
       className,
     )}
     {...props}
@@ -37,7 +39,7 @@ const BaseViewHeading = ({
 }: BaseViewHeadingProps & JSX.IntrinsicElements['h2']) => (
   <h2
     className={clsx(
-      'w-full px-4 py-2 text-xl font-medium',
+      'dark:bg-primary-500/45 w-full border-b border-l-2 border-b-primary-400/40 border-l-primary-600 bg-primary-500/30 px-3 py-2 text-sm font-medium text-slate-800 dark:border-b-primary-300/30 dark:border-l-primary-400 dark:text-slate-100',
       isDraggable && 'grab-handle',
       className,
     )}
@@ -62,7 +64,10 @@ const BaseViewIcons = ({
   children,
   ...props
 }: JSX.IntrinsicElements['div']) => (
-  <div className={`mr-3 flex items-center space-x-1 ${className}`} {...props}>
+  <div
+    className={`bg-primary-500/15 mr-3 flex items-center space-x-1 border-b border-b-primary-400/40 pr-3 dark:border-b-primary-300/30 dark:bg-primary-500/25 ${className}`}
+    {...props}
+  >
     {children}
   </div>
 );

@@ -31,11 +31,13 @@ const FixedContainer = ({
   children,
 }: RadialFabProps) => (
   <div
+    className="fixed z-50 flex items-center gap-2 rounded-lg border border-[#3b4447] bg-[#202628] p-1.5 shadow-md transition-[bottom,opacity] duration-300"
     style={{
       position: 'fixed',
       bottom: isShowing ? bottom : `calc(${bottom} - (${height} * 2))`,
       right,
-      transition: 'bottom 300ms ease',
+      opacity: isShowing ? 1 : 0,
+      pointerEvents: isShowing ? 'auto' : 'none',
     }}
   >
     {children}
@@ -51,7 +53,7 @@ const FloatingButton = ({
 }: Pick<RadialFabProps, 'children' | 'width' | 'height'> &
   JSX.IntrinsicElements['button']) => (
   <button
-    className={`flex-center rounded-full border-none p-0 !outline-none transition duration-300 focus:outline-none focus:ring-2 focus:ring-opacity-50 ${className}`}
+    className={`flex-center rounded-md border border-slate-600 bg-[#333b3e] p-0 text-slate-100 !outline-none transition-colors hover:bg-[#41494c] focus:outline-none focus:ring-2 focus:ring-slate-400 ${className}`}
     style={{ width, height }}
     {...props}
   >
@@ -68,7 +70,7 @@ const RadialFab = (props: RadialFabProps) => {
         onClick={props.onClick}
         className={props.className}
       >
-        <div className="text-white">{props.icon}</div>
+        <div>{props.icon}</div>
       </FloatingButton>
       {Children.map(props.children, (e) =>
         cloneElement(e as ReactElement, { isOpen: props.isOpen }),

@@ -5,13 +5,13 @@ import Tile from '@/components/Layout/Tile';
 import ConfigurableLayout from '@/components/ConfigurableLayout/ConfigurableLayout';
 
 import OpModeView from '@/components/views/OpModeView';
-import CameraView from '@/components/views/CameraView';
 import GraphView from '@/components/views/GraphView/GraphView';
 import ConfigView from '@/components/views/ConfigView/ConfigView';
 import HardwareConfigView from '@/components/views/HardwareConfigView/HardwareConfigView';
 import TelemetryView from '@/components/views/TelemetryView';
 import FieldView from '@/components/views/FieldView/FieldView';
 import HardwareView from '@/components/views/HardwareView';
+import FlexMotionPathView from '@/components/views/FlexMotionPathView';
 
 const LayoutPreset = {
   DEFAULT: 'DEFAULT',
@@ -31,21 +31,24 @@ const LAYOUT_DETAILS: { [key in Values<typeof LayoutPreset>]: Layout } = {
   [LayoutPreset.DEFAULT]: {
     name: 'Default',
     content: (
-      <TileGrid gridTemplate="220px calc(60% - 220px) 40% / 30% 40% 30%">
-        <Tile row="1 / span 1" col={1}>
+      <TileGrid gridTemplate="14% 40% 80% / 33.333% 33.333% 33.334%">
+        <Tile row={1} col={1}>
           <OpModeView />
         </Tile>
-        <Tile row="2 / span 2" col={1}>
-          <CameraView />
-        </Tile>
-        <Tile row="1 / span 3" col={2}>
+        <Tile row="1 / span 2" col={2}>
           <GraphView />
         </Tile>
         <Tile row="1 / span 2" col={3}>
           <ConfigView />
         </Tile>
-        <Tile row={3} col={3}>
+        <Tile row={2} col={1}>
           <TelemetryView />
+        </Tile>
+        <Tile row={3} col={1}>
+          <FieldView />
+        </Tile>
+        <Tile row={3} col="2 / span 2">
+          <FlexMotionPathView />
         </Tile>
       </TileGrid>
     ),
@@ -53,20 +56,20 @@ const LAYOUT_DETAILS: { [key in Values<typeof LayoutPreset>]: Layout } = {
   [LayoutPreset.FIELD]: {
     name: 'Field',
     content: (
-      <TileGrid gridTemplate="220px calc(60% - 220px) 40% / 30% 40% 30%">
-        <Tile row="1 / span 1" col={1}>
-          <OpModeView />
-        </Tile>
-        <Tile row="2 / span 2" col={1}>
-          <FieldView />
-        </Tile>
-        <Tile row="1 / span 3" col={2}>
+      <TileGrid gridTemplate="64% 36% / 34% 36% 30%">
+        <Tile row={1} col="1 / span 2">
           <GraphView />
         </Tile>
-        <Tile row="1 / span 2" col={3}>
+        <Tile row={1} col={3}>
           <ConfigView />
         </Tile>
-        <Tile row={3} col={3}>
+        <Tile row={2} col={1}>
+          <OpModeView />
+        </Tile>
+        <Tile row={2} col={2}>
+          <FieldView />
+        </Tile>
+        <Tile row={2} col={3}>
           <TelemetryView />
         </Tile>
       </TileGrid>

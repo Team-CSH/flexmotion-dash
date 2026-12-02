@@ -39,9 +39,6 @@ node {
     nodeModulesDir = file("${project.projectDir}/../client")
 }
 
-yarn_build.dependsOn yarn_install
-yarn_lint.dependsOn yarn_install
-
 task cleanDashAssets(type: Delete) {
     delete "${android.sourceSets.getByName("main").assets.srcDirs[0]}/dash"
 }
@@ -54,7 +51,12 @@ task copyDashAssets(type: Copy) {
 }
 
 copyDashAssets.dependsOn cleanDashAssets
-copyDashAssets.dependsOn yarn_build
+
+android.libraryVariants.all { variant ->
+    variant.preBuildProvider.get().dependsOn copyDashAssets
+}
+
+check.dependsOn "checkstyle"
 
 android.libraryVariants.all { variant ->
     variant.preBuildProvider.get().dependsOn copyDashAssets
@@ -136,7 +138,7 @@ def addPomDependencies(root) {
         return n
     }
 
-    addDep("com.acmerobotics.dashboard", "core", dashboard_version)
+    addDep("com.github.Team-CSH.flexmotion-dash", "DashboardCore", "v1.0.0")
 
     ["RobotCore", "Hardware", "RobotServer", "FtcCommon"].forEach {
         addDep("org.firstinspires.ftc", it, min_sdk_version)
@@ -178,9 +180,10 @@ project.afterEvaluate {
                 artifact androidSourcesJar
                 artifact androidJavadocsJar
 
-                groupId = "com.acmerobotics.dashboard"
-                artifactId = "dashboard"
-                version dashboard_version
+                // We want the versionCode and versionName of the FtcDashboard to match
+                groupId = "com.github.Team-CSH.flexmotion-dash"
+                artifactId = "FtcDashboard"
+                version "v1.0.0"
 
                 pom {
                     description = "Web dashboard designed for FTC"

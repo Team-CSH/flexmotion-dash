@@ -43,7 +43,6 @@ import { ReactComponent as RemoveCircleIcon } from '@/assets/icons/remove_circle
 import { ReactComponent as RemoveCircleOutlineIcon } from '@/assets/icons/remove_circle_outline.svg';
 import { ReactComponent as CreateIcon } from '@/assets/icons/create.svg';
 
-import { colors } from '@/hooks/useTheme';
 import { useTheme } from '@/hooks/useTheme';
 
 function maxArray(a: number[], b: number[]) {
@@ -101,15 +100,19 @@ const Container = forwardRef<
 >((props, ref) => (
   <div
     ref={ref}
-    className="relative overflow-x-hidden overflow-y-scroll bg-gray-100 dark:bg-slate-800"
+    className="dark:bg-primary-950/45 relative isolate overflow-x-hidden overflow-y-scroll bg-slate-100 text-slate-900 dark:text-slate-100"
     style={{
-      height: 'calc(100vh - 52px)',
-      backgroundImage: !props.isLayoutLocked
-        ? `radial-gradient(${
-            props.isDarkMode ? colors.slate['600'] : colors.gray['400']
-          } calc((0.5rem + ${GRID_DOT_PADDING}px) - 17px), transparent 0)`
-        : '',
-      backgroundSize: `${props.bgGridSize}px  ${props.bgGridSize}px`,
+      height: 'calc(100vh - 64px)',
+      backgroundImage: `radial-gradient(circle, ${
+        props.isDarkMode
+          ? props.isLayoutLocked
+            ? 'rgba(148, 163, 184, 0.1)'
+            : 'rgba(148, 163, 184, 0.18)'
+          : props.isLayoutLocked
+          ? 'rgba(100, 116, 139, 0.1)'
+          : 'rgba(71, 85, 105, 0.16)'
+      } 1px, transparent 1.5px)`,
+      backgroundSize: `${props.bgGridSize}px ${props.bgGridSize}px`,
       backgroundPosition: `calc(0.5rem + ${GRID_DOT_PADDING}px) calc(0.5rem + ${GRID_DOT_PADDING}px - 5px)`,
     }}
   >
@@ -544,18 +547,13 @@ export default function ConfigurableLayout() {
       isDarkMode={theme.isDarkMode}
     >
       {gridItems.length === 0 && (
-        <div
-          className={`mt-16 p-12 text-center transition-colors ${
-            isLayoutLocked
-              ? 'bg-white dark:bg-slate-900'
-              : 'bg-gray-100 dark:bg-slate-900'
-          }`}
-        >
-          <h3 className="text-2xl">Your custom layout is empty!</h3>
-          <p className="mt-3 text-gray-600 dark:text-slate-400">
-            Press the floating pencil icon near the bottom right
+        <div className="mx-6 mt-10 rounded-lg border border-slate-300 bg-white p-8 text-center dark:border-[#3b4447] dark:bg-[#1c2224]">
+          <h3 className="text-xl font-medium">Your custom layout is empty</h3>
+          <p className="mx-auto mt-3 max-w-lg text-slate-600 dark:text-slate-400">
+            Unlock the layout with the floating button, then add a view to start
+            building your dashboard.
             <br />
-            and then click the green plus button to create your own layouts!
+            Arrange panels to make it your own.
           </p>
         </div>
       )}
@@ -575,7 +573,9 @@ export default function ConfigurableLayout() {
         >
           {gridItems.map((item) => (
             <div
-              className="border border-gray-100 transition-colors dark:border-slate-800"
+              className={`h-full transition-shadow ${
+                isLayoutLocked ? 'p-2' : 'p-1'
+              }`}
               key={item.id}
             >
               {cloneElement(VIEW_MAP[item.view], {
@@ -584,20 +584,20 @@ export default function ConfigurableLayout() {
                 isUnlocked: !isLayoutLocked,
               })}
               <div
-                className={`flex-center absolute top-0 left-0 h-full w-full rounded bg-yellow-300 bg-opacity-50 transition ${
+                className={`flex-center absolute top-0 left-0 h-full w-full rounded bg-amber-300/30 backdrop-blur-[1px] transition ${
                   isInDeleteMode
                     ? 'pointer-events opacity-100'
                     : 'pointer-events-none opacity-0'
                 }`}
               >
                 <button
-                  className="rounded-full border-4 border-yellow-600 bg-opacity-50 p-4 opacity-50 focus:outline-none focus:ring focus:ring-yellow-800"
+                  className="rounded-md border border-amber-600 bg-amber-50 p-3 text-amber-700 focus:outline-none focus:ring-2 focus:ring-amber-500/40 dark:border-amber-700 dark:bg-[#29231b] dark:text-amber-300"
                   onClick={() => {
                     removeItem(item.id);
                   }}
                   disabled={!isInDeleteMode}
                 >
-                  <DeleteXIcon className="h-20 w-20 text-yellow-600" />
+                  <DeleteXIcon className="h-16 w-16" />
                 </button>
               </div>
             </div>
@@ -607,8 +607,8 @@ export default function ConfigurableLayout() {
       <RadialFab
         width="4em"
         height="4em"
-        bottom="2em"
-        right="3.5em"
+        bottom="1.5em"
+        right="1.5em"
         isOpen={!isLayoutLocked}
         isShowing={!(isFabIdle && isLayoutLocked)}
         onClick={clickFAB}
@@ -619,33 +619,25 @@ export default function ConfigurableLayout() {
             <CreateIcon className="h-7 w-7" />
           )
         }
-        className={`${
-          !isLayoutLocked
-            ? `bg-gray-500 shadow-md shadow-gray-900/30 hover:shadow-lg hover:shadow-gray-900/50 focus:ring-4 focus:ring-gray-600`
-            : `bg-red-500 shadow-md shadow-red-500/40 hover:shadow-lg hover:shadow-red-500/60 focus:ring-4 focus:ring-red-600`
-        }`}
+        className={
+          isLayoutLocked
+            ? 'border-primary-800 bg-primary-700 text-white hover:bg-primary-600 focus:ring-2 focus:ring-primary-500'
+            : 'border-slate-500 bg-[#333b3e] hover:bg-[#41494c] focus:ring-2 focus:ring-slate-400'
+        }
       >
         <RadialFabChild
-          className="h-12 w-12 border border-green-600 bg-green-500 shadow-md shadow-green-500/30 hover:shadow-lg hover:shadow-green-500/50 focus:ring focus:ring-green-600"
-          angle={(-80 * Math.PI) / 180}
-          openMargin="5em"
-          fineAdjustIconX="2%"
-          fineAdjustIconY="2%"
+          className="h-12 w-12 border border-primary-800 bg-primary-700 text-white hover:bg-primary-600 focus:ring-2 focus:ring-primary-500"
           toolTipText="Add Item"
           onClick={() => setIsShowingViewPicker(!isShowingViewPicker)}
         >
           <AddIcon className="h-6 w-6 text-white" />
         </RadialFabChild>
         <RadialFabChild
-          className={`h-12 w-12 border shadow-md shadow-orange-500/30 hover:shadow-lg hover:shadow-orange-500/50 focus:ring ${
+          className={`h-12 w-12 border focus:ring-2 ${
             isInDeleteMode
-              ? 'border-yellow-600 bg-orange-500 focus:ring-amber-300'
-              : 'border-amber-600 bg-amber-500 focus:ring-orange-300'
+              ? 'border-amber-500 bg-amber-700 focus:ring-amber-400'
+              : 'border-amber-700 bg-amber-600 focus:ring-amber-400'
           }`}
-          angle={(-135 * Math.PI) / 180}
-          openMargin="5em"
-          fineAdjustIconX="0"
-          fineAdjustIconY="0"
           toolTipText="Delete Item"
           onClick={() => setIsInDeleteMode(!isInDeleteMode)}
         >
@@ -656,11 +648,7 @@ export default function ConfigurableLayout() {
           )}
         </RadialFabChild>
         <RadialFabChild
-          className="h-12 w-12 border border-indigo-600 bg-indigo-500 shadow-md shadow-indigo-500/30 hover:shadow-lg hover:shadow-indigo-500/50 focus:ring focus:ring-indigo-300"
-          angle={(170 * Math.PI) / 180}
-          openMargin="5em"
-          fineAdjustIconX="8%"
-          fineAdjustIconY="-2%"
+          className="h-12 w-12 border border-slate-600 bg-[#333b3e] text-slate-100 hover:bg-[#41494c] focus:ring-2 focus:ring-slate-400"
           toolTipText="Clear Layout"
           onClick={() => setGrid([])}
         >
@@ -669,7 +657,7 @@ export default function ConfigurableLayout() {
       </RadialFab>
       <ViewPicker
         isOpen={isShowingViewPicker}
-        bottom="13em"
+        bottom="7.5em"
         right="1.5em"
         onClick={addItem}
         disabledViews={

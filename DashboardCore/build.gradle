@@ -52,9 +52,9 @@ project.afterEvaluate {
                 artifact jar
                 artifact sourcesJar
 
-                groupId = "com.acmerobotics.dashboard"
-                artifactId = "core"
-                version dashboard_version
+                groupId = "com.github.Team-CSH.flexmotion-dash"
+                artifactId = "DashboardCore"
+                version "v1.0.0"
 
                 pom {
                     description = "Web dashboard designed for FTC"

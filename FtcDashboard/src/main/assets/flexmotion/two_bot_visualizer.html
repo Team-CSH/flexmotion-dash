@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FlexMotion Visualizer - Dual Robot</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; display: flex; margin: 0; background: #1a1a1a; color: #e0e0e0; overflow: hidden; }
+    
+    .ui-panel { 
+      width: 320px; 
+      padding: 15px; 
+      background: #252525; 
+      height: 100vh; 
+      overflow-y: auto; 
+      box-sizing: border-box; 
+      z-index: 10;
+    }
+    #ui-panel-left { border-right: 2px solid #333; }
+    #ui-panel-right { border-left: 2px solid #333; }
+
+    #canvas-container { flex-grow: 1; display: flex; justify-content: center; align-items: center; background: #111; position: relative; }
+    .path-section { margin-bottom: 15px; padding: 12px; background: #333; border-radius: 8px; border-top: 4px solid #444; position: relative; }
+    .point-row { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 0.8em; }
+    .heading-controls { margin-top: 8px; padding-top: 8px; border-top: 1px solid #444; }
+    .transition-settings { padding-left: 8px; border-left: 2px solid #555; margin-top: 8px; }
+    .disabled-group { opacity: 0.3; pointer-events: none; }
+    
+    label { font-weight: bold; color: #00d4ff; font-size: 0.85em; }
+    .r2-label { color: #ff9900 !important; }
+    
+    input, select { background: #111; border: 1px solid #555; color: #00ff00; padding: 4px; border-radius: 4px; font-family: monospace; width: 100%; }
+    .coord-input { width: 65px !important; }
+    
+    button { width: 100%; padding: 10px; font-weight: bold; border: none; border-radius: 4px; cursor: pointer; margin-bottom: 8px; font-size: 0.85em; }
+    #play-btn { background: #00ff88; color: #000; font-size: 1.1em; }
+    .remove-btn { background: #ff4444; color: white; padding: 4px; font-size: 10px; margin-top: 8px; }
+    .slider-full { width: 100%; margin: 6px 0; }
+    
+    #distance-hud {
+      position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); background: rgba(0, 0, 0, 0.85);
+      padding: 10px 20px; border-radius: 6px; border: 1px solid #444;
+      pointer-events: none; font-family: 'Courier New', monospace; display: flex; gap: 20px;
+    }
+    .hud-block { text-align: center; }
+    .hud-label { font-size: 9px; color: #888; text-transform: uppercase; display: block; }
+    .hud-value { font-size: 16px; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+<div id="ui-panel-left" class="ui-panel">
+  <h3>FlexMotion Visualizer</h3>
+  
+  <div class="path-section" style="border-top-color: #00ff88;">
+    <label>Global Animation Controls</label>
+    <button id="play-btn">PLAY</button>
+    <button id="restart-btn" style="background:#ff4444; color:white;">RESTART</button>
+    
+    <label>Timeline Scrubber</label>
+    <input type="range" id="progress-scrubber" min="0" max="1" step="0.001" value="0" class="slider-full">
+    
+    <label>Linear Speed (m/s)</label>
+    <input type="range" id="speed-slider" min="0.1" max="4.0" step="0.1" value="1.0" class="slider-full">
+  </div>
+
+  <div class="path-section" style="border-top-color: #00d4ff;">
+    <label>Robot 1: RED CLOSE SAFE</label>
+    <button id="toggle-vectors-btn1" style="background:#333; color:#fff; border: 2px solid #00d4ff;">VECTORS: ON</button>
+    
+    <label>Path Offset (m)</label>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <input type="range" id="offset-slider1" min="-1.0" max="1.0" step="0.01" value="0" class="slider-full" style="flex:1;">
+      <button id="reset-offset-btn1" style="width:auto; padding:4px 8px; margin:0; background:#555; color:#fff; font-size:10px;">Reset</button>
+    </div>
+    <div style="font-size:11px; color:#aaa; margin-top:2px;">Offset: <span id="offset-display1">0.00</span> m</div>
+  </div>
+
+  <button id="add-curve-btn1" style="background:#00d4ff; color:#000;">+ R1 ADD CURVE</button>
+  <button id="add-linear-btn1" style="background:#9d00ff; color:#fff;">+ R1 ADD LINE</button>
+  
+  <div id="paths-container1"></div>
+</div>
+
+<div id="canvas-container">
+  <div id="distance-hud">
+    <div class="hud-block">
+      <span class="hud-label">R1 Seg Rem.</span>
+      <span id="seg-dist-val1" class="hud-value" style="color:#00ff88">0.00</span><span style="color:#00ff88">m</span>
+    </div>
+    <div class="hud-block" style="border-left: 1px solid #444; padding-left: 20px;">
+      <span class="hud-label">R2 Seg Rem.</span>
+      <span id="seg-dist-val2" class="hud-value" style="color:#ff9900">0.00</span><span style="color:#ff9900">m</span>
+    </div>
+  </div>
+</div>
+
+<div id="ui-panel-right" class="ui-panel">
+  <h3>Robot 2: RED FAR</h3>
+
+  <div class="path-section" style="border-top-color: #ff9900;">
+    <label class="r2-label">Robot 2 Controls</label>
+    <button id="toggle-vectors-btn2" style="background:#333; color:#fff; border: 2px solid #ff9900;">VECTORS: ON</button>
+    
+    <label class="r2-label">Path Offset (m)</label>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <input type="range" id="offset-slider2" min="-1.0" max="1.0" step="0.01" value="0" class="slider-full" style="flex:1;">
+      <button id="reset-offset-btn2" style="width:auto; padding:4px 8px; margin:0; background:#555; color:#fff; font-size:10px;">Reset</button>
+    </div>
+    <div style="font-size:11px; color:#aaa; margin-top:2px;">Offset: <span id="offset-display2">0.00</span> m</div>
+  </div>
+
+  <button id="add-curve-btn2" style="background:#ff9900; color:#000;">+ R2 ADD CURVE</button>
+  <button id="add-linear-btn2" style="background:#ff0055; color:#fff;">+ R2 ADD LINE</button>
+  
+  <div id="paths-container2"></div>
+</div>
+
+<script>
+// Robot 1 Trajectories (RED_CLOSE_SAFE)
+let trajectories1 = [
+  {
+    points: [
+      { x: -1.58, y: 1.01, label: 'P0', color: '#00ff88', locked: false },
+      { x: 0.0, y: -0.2, label: 'P1', color: '#00d4ff', locked: false },
+      { x: -1.0, y: 1.75, label: 'P2', color: '#ff4444', locked: false }
+    ],
+    startHeadingMode: 'tangent', startManualAngle: 0,
+    transitionEnabled: false, endHeadingMode: 'manual', endManualAngle: 90,
+    triggerDist: 0.5, waitTime: 0.5
+  },
+  {
+    points: [
+      { x: -1.0, y: 1.75, label: 'P0', color: '#00ff88', locked: false },
+      { x: 0.1, y: 0.85, label: 'P1', color: '#00d4ff', locked: false },
+      { x: -0.3, y: 0.7, label: 'P2', color: '#ff4444', locked: false }
+    ],
+    startHeadingMode: 'manual', startManualAngle: 90,
+    transitionEnabled: false, endHeadingMode: 'reverse-tangent', endManualAngle: 0,
+    triggerDist: 0.5, waitTime: 0.0
+  },
+  {
+    points: [
+      { x: -0.3, y: 0.7, label: 'P0', color: '#00ff88', locked: false },
+      { x: 0.1, y: 0.8, label: 'P1', color: '#00d4ff', locked: false },
+      { x: 0.325, y: 1.52, label: 'P2', color: '#ff4444', locked: false }
+    ],
+    startHeadingMode: 'tangent', startManualAngle: 0,
+    transitionEnabled: true, endHeadingMode: 'manual', endManualAngle: 100,
+    triggerDist: 0.9, waitTime: 1.5
+  },
+  {
+    points: [
+      { x: 0.325, y: 1.52, label: 'P0', color: '#00ff88', locked: false },
+      { x: -0.1, y: 0.8, label: 'P1', color: '#00d4ff', locked: false },
+      { x: -0.35, y: 0.7, label: 'P2', color: '#ff4444', locked: false }
+    ],
+    startHeadingMode: 'reverse-tangent', startManualAngle: 0,
+    transitionEnabled: false, endHeadingMode: 'reverse-tangent', endManualAngle: 0,
+    triggerDist: 0.5, waitTime: 0.0
+  },
+  {
+    points: [
+      { x: -0.35, y: 0.7, label: 'P0', color: '#00ff88', locked: false },
+      { x: 0.1, y: 0.8, label: 'P1', color: '#00d4ff', locked: false },
+      { x: 0.325, y: 1.52, label: 'P2', color: '#ff4444', locked: false }
+    ],
+    startHeadingMode: 'tangent', startManualAngle: 0,
+    transitionEnabled: true, endHeadingMode: 'manual', endManualAngle: 100,
+    triggerDist: 0.9, waitTime: 1.5
+  },
+  {
+    points: [
+      { x: 0.325, y: 1.52, label: 'P0', color: '#00ff88', locked: false },
+      { x: -0.1, y: 0.8, label: 'P1', color: '#00d4ff', locked: false },
+      { x: -0.35, y: 0.7, label: 'P2', color: '#ff4444', locked: false }
+    ],
+    startHeadingMode: 'reverse-tangent', startManualAngle: 0,
+    transitionEnabled: false, endHeadingMode: 'reverse-tangent', endManualAngle: 0,
+    triggerDist: 0.5, waitTime: 0.0
+  },
+  {
+    points: [
+      { x: -0.35, y: 0.7, label: 'P0', color: '#00ff88', locked: false },
+      { x: -0.18, y: 0.935, label: 'MID', color: '#777777', locked: true },
+      { x: -0.18, y: 1.17, label: 'P2', color: '#ff4444', locked: false }
+    ],
+    startHeadingMode: 'manual', startManualAngle: 90,
+    transitionEnabled: false, endHeadingMode: 'manual', endManualAngle: 90,
+    triggerDist: 0.5, waitTime: 0.0
+  },
+  {
+    points: [
+      { x: -0.18, y: 1.17, label: 'P0', color: '#00ff88', locked: false },
+      { x: -0.18, y: 0.785, label: 'MID', color: '#777777', locked: true },
+      { x: -0.18, y: 0.4, label: 'P2', color: '#ff4444', locked: false }
+    ],
+    startHeadingMode: 'reverse-tangent', startManualAngle: 0,
+    transitionEnabled: false, endHeadingMode: 'reverse-tangent', endManualAngle: 0,
+    triggerDist: 0.5, waitTime: 0.0
+  },
+  {
+    points: [
+      { x: -0.18, y: 0.4, label: 'P0', color: '#00ff88', locked: false },
+      { x: -0.18, y: 0.55, label: 'MID', color: '#777777', locked: true },
+      { x: -0.18, y: 0.7, label: 'P2', color: '#ff4444', locked: false }
+    ],
+    startHeadingMode: 'manual', startManualAngle: 90,
+    transitionEnabled: false, endHeadingMode: 'manual', endManualAngle: 90,
+    triggerDist: 0.5, waitTime: 0.4
+  }
+];
+
+// Robot 2 Trajectories (RED_FAR)
+let trajectories2 = [
+  {
+    points: [
+      { x: 1.54, y: 0.43, label: 'P0', color: '#ff9900', locked: false },
+      { x: 1.49, y: 0.43, label: 'MID', color: '#777777', locked: true },
+      { x: 1.44, y: 0.43, label: 'P2', color: '#ffff00', locked: false }
+    ],
+    startHeadingMode: 'manual', startManualAngle: 0,
+    transitionEnabled: false, endHeadingMode: 'manual', endManualAngle: 0,
+    triggerDist: 0.5, waitTime: 0.2
+  },
+  {
+    points: [
+      { x: 1.44, y: 0.43, label: 'P0', color: '#ff9900', locked: false },
+      { x: 0.89, y: 0.4, label: 'P1', color: '#ff0055', locked: false },
+      { x: 0.99, y: 1.46, label: 'P2', color: '#ffff00', locked: false }
+    ],
+    startHeadingMode: 'manual', startManualAngle: 90,
+    transitionEnabled: false, endHeadingMode: 'manual', endManualAngle: 90,
+    triggerDist: 0.5, waitTime: 0.0
+  },
+  {
+    points: [
+      { x: 0.99, y: 1.46, label: 'P0', color: '#ff9900', locked: false },
+      { x: 1.19, y: 0.99, label: 'P1', color: '#ff0055', locked: false },
+      { x: 1.39, y: 0.53, label: 'P2', color: '#ffff00', locked: false }
+    ],
+    startHeadingMode: 'reverse-tangent', startManualAngle: 0,
+    transitionEnabled: false, endHeadingMode: 'reverse-tangent', endManualAngle: 0,
+    triggerDist: 0.5, waitTime: 0.0
+  },
+  {
+    points: [
+      { x: 1.39, y: 0.53, label: 'P0', color: '#ff9900', locked: false },
+      { x: 1.53, y: 1.005, label: 'MID', color: '#777777', locked: true },
+      { x: 1.67, y: 1.48, label: 'P2', color: '#ffff00', locked: false }
+    ],
+    startHeadingMode: 'manual', startManualAngle: 90,
+    transitionEnabled: false, endHeadingMode: 'manual', endManualAngle: 90,
+    triggerDist: 0.5, waitTime: 1.0
+  },
+  {
+    points: [
+      { x: 1.67, y: 1.48, label: 'P0', color: '#ff9900', locked: false },
+      { x: 1.63, y: 1.515, label: 'MID', color: '#777777', locked: true },
+      { x: 1.59, y: 1.55, label: 'P2', color: '#ffff00', locked: false }
+    ],
+    startHeadingMode: 'manual', startManualAngle: 90,
+    transitionEnabled: false, endHeadingMode: 'manual', endManualAngle: 90,
+    triggerDist: 0.5, waitTime: 0.4
+  },
+  {
+    points: [
+      { x: 1.59, y: 1.55, label: 'P0', color: '#ff9900', locked: false },
+      { x: 1.49, y: 1.04, label: 'P1', color: '#ff0055', locked: false },
+      { x: 1.39, y: 0.53, label: 'P2', color: '#ffff00', locked: false }
+    ],
+    startHeadingMode: 'reverse-tangent', startManualAngle: 0,
+    transitionEnabled: false, endHeadingMode: 'reverse-tangent', endManualAngle: 0,
+    triggerDist: 0.5, waitTime: 0.0
+  },
+  {
+    points: [
+      { x: 1.39, y: 0.53, label: 'P0', color: '#ff9900', locked: false },
+      { x: 1.48, y: 1.025, label: 'MID', color: '#777777', locked: true },
+      { x: 1.57, y: 1.52, label: 'P2', color: '#ffff00', locked: false }
+    ],
+    startHeadingMode: 'manual', startManualAngle: 88,
+    transitionEnabled: false, endHeadingMode: 'manual', endManualAngle: 88,
+    triggerDist: 0.5, waitTime: 1.5
+  },
+  {
+    points: [
+      { x: 1.57, y: 1.52, label: 'P0', color: '#ff9900', locked: false },
+      { x: 1.6, y: 1.6, label: 'P1', color: '#ff0055', locked: false },
+      { x: 1.53, y: 1.55, label: 'P2', color: '#ffff00', locked: false }
+    ],
+    startHeadingMode: 'tangent', startManualAngle: 0,
+    transitionEnabled: true, endHeadingMode: 'manual', endManualAngle: 150,
+    triggerDist: 0.3, waitTime: 1.0
+  },
+  {
+    points: [
+      { x: 1.53, y: 1.55, label: 'P0', color: '#ff9900', locked: false },
+      { x: 1.11, y: 1.595, label: 'MID', color: '#777777', locked: true },
+      { x: 0.69, y: 1.64, label: 'P2', color: '#ffff00', locked: false }
+    ],
+    startHeadingMode: 'manual', startManualAngle: 150,
+    transitionEnabled: false, endHeadingMode: 'manual', endManualAngle: 150,
+    triggerDist: 0.5, waitTime: 0.0
+  },
+  {
+    points: [
+      { x: 0.69, y: 1.64, label: 'P0', color: '#ff9900', locked: false },
+      { x: 1.04, y: 1.085, label: 'P1', color: '#ff0055', locked: false },
+      { x: 1.39, y: 0.53, label: 'P2', color: '#ffff00', locked: false }
+    ],
+    startHeadingMode: 'reverse-tangent', startManualAngle: 0,
+    transitionEnabled: true, endHeadingMode: 'manual', endManualAngle: 80,
+    triggerDist: 0.2, waitTime: 0.0
+  },
+  {
+    points: [
+      { x: 1.39, y: 0.53, label: 'P0', color: '#ff9900', locked: false },
+      { x: 1.47, y: 1.02, label: 'MID', color: '#777777', locked: true },
+      { x: 1.55, y: 1.51, label: 'P2', color: '#ffff00', locked: false }
+    ],
+    startHeadingMode: 'manual', startManualAngle: 88,
+    transitionEnabled: false, endHeadingMode: 'manual', endManualAngle: 88,
+    triggerDist: 0.5, waitTime: 1.5
+  },
+  {
+    points: [
+      { x: 1.55, y: 1.51, label: 'P0', color: '#ff9900', locked: false },
+      { x: 1.6, y: 1.6, label: 'P1', color: '#ff0055', locked: false },
+      { x: 1.53, y: 1.55, label: 'P2', color: '#ffff00', locked: false }
+    ],
+    startHeadingMode: 'tangent', startManualAngle: 0,
+    transitionEnabled: true, endHeadingMode: 'manual', endManualAngle: 150,
+    triggerDist: 0.3, waitTime: 1.0
+  },
+  {
+    points: [
+      { x: 1.53, y: 1.55, label: 'P0', color: '#ff9900', locked: false },
+      { x: 1.11, y: 1.595, label: 'MID', color: '#777777', locked: true },
+      { x: 0.69, y: 1.64, label: 'P2', color: '#ffff00', locked: false }
+    ],
+    startHeadingMode: 'manual', startManualAngle: 150,
+    transitionEnabled: false, endHeadingMode: 'manual', endManualAngle: 150,
+    triggerDist: 0.5, waitTime: 0.0
+  },
+  {
+    points: [
+      { x: 0.69, y: 1.64, label: 'P0', color: '#ff9900', locked: false },
+      { x: 1.04, y: 1.085, label: 'P1', color: '#ff0055', locked: false },
+      { x: 1.39, y: 0.53, label: 'P2', color: '#ffff00', locked: false }
+    ],
+    startHeadingMode: 'reverse-tangent', startManualAngle: 0,
+    transitionEnabled: true, endHeadingMode: 'manual', endManualAngle: 80,
+    triggerDist: 0.2, waitTime: 0.3
+  }
+];
+
+let draggingPoint = null;
+let bgImage, robotImg;
+let isPlaying = false;
+
+// Robot 1 State
+let currentPathIndex1 = 0, pathProgress1 = 0, vectorsVisible1 = true, waitTimer1 = 0;
+// Robot 2 State
+let currentPathIndex2 = 0, pathProgress2 = 0, vectorsVisible2 = true, waitTimer2 = 0;
+
+const FIELD_SIZE_M = 3.6576, ROBOT_SIZE_M = 0.4;
+
+function preload() { 
+  bgImage = loadImage('decode_field.png'); 
+  robotImg = loadImage('worldsTopOrtho.png');
+}
+
+function setup() {
+  let size = min(windowWidth - 660, windowHeight - 40);
+  createCanvas(size, size).parent('canvas-container');
+  
+  updateUI(1);
+  updateUI(2);
+
+  document.getElementById('play-btn').onclick = () => { isPlaying = !isPlaying; updatePlayBtn(); };
+  document.getElementById('restart-btn').onclick = () => { 
+    currentPathIndex1 = 0; pathProgress1 = 0; waitTimer1 = 0;
+    currentPathIndex2 = 0; pathProgress2 = 0; waitTimer2 = 0;
+    isPlaying = false; 
+    document.getElementById('progress-scrubber').value = 0;
+    updatePlayBtn(); 
+  };
+  
+  document.getElementById('progress-scrubber').oninput = (e) => {
+    isPlaying = false;
+    updatePlayBtn();
+    setGlobalProgress(parseFloat(e.target.value));
+  };
+
+  document.getElementById('add-curve-btn1').onclick = () => addPath(1, false);
+  document.getElementById('add-linear-btn1').onclick = () => addPath(1, true);
+  document.getElementById('toggle-vectors-btn1').onclick = () => {
+    vectorsVisible1 = !vectorsVisible1;
+    document.getElementById('toggle-vectors-btn1').innerText = vectorsVisible1 ? 'VECTORS: ON' : 'VECTORS: OFF';
+  };
+  document.getElementById('offset-slider1').oninput = (e) => { document.getElementById('offset-display1').innerText = parseFloat(e.target.value).toFixed(2); };
+  document.getElementById('reset-offset-btn1').onclick = () => { document.getElementById('offset-slider1').value = 0; document.getElementById('offset-display1').innerText = '0.00'; };
+
+  document.getElementById('add-curve-btn2').onclick = () => addPath(2, false);
+  document.getElementById('add-linear-btn2').onclick = () => addPath(2, true);
+  document.getElementById('toggle-vectors-btn2').onclick = () => {
+    vectorsVisible2 = !vectorsVisible2;
+    document.getElementById('toggle-vectors-btn2').innerText = vectorsVisible2 ? 'VECTORS: ON' : 'VECTORS: OFF';
+  };
+  document.getElementById('offset-slider2').oninput = (e) => { document.getElementById('offset-display2').innerText = parseFloat(e.target.value).toFixed(2); };
+  document.getElementById('reset-offset-btn2').onclick = () => { document.getElementById('offset-slider2').value = 0; document.getElementById('offset-display2').innerText = '0.00'; };
+}
+
+function addPath(rNum, isLinear) {
+  let trajectories = rNum === 1 ? trajectories1 : trajectories2;
+  let lastP2 = trajectories[trajectories.length - 1].points[2];
+  let primaryCol = rNum === 1 ? '#00d4ff' : '#ff9900';
+  
+  trajectories.push({
+    points: [
+      { x: lastP2.x, y: lastP2.y, label: 'P0', color: '#00ff88', locked: false },
+      { x: lastP2.x + 0.3, y: lastP2.y + 0.3, label: isLinear?'MID':'P1', color: isLinear?'#777':primaryCol, locked: isLinear },
+      { x: lastP2.x + 0.6, y: lastP2.y + 0.6, label: 'P2', color: '#ff4444', locked: false }
+    ],
+    startHeadingMode: 'tangent', startManualAngle: 0, transitionEnabled: false,
+    endHeadingMode: 'tangent', endManualAngle: 0, triggerDist: 0.5,
+    waitTime: 0.0
+  });
+  updateUI(rNum);
+}
+
+function handleManualCoord(rNum, pIdx, ptIdx, axis, val) {
+  let v = parseFloat(val);
+  if (isNaN(v)) return;
+  let trajectories = rNum === 1 ? trajectories1 : trajectories2;
+  trajectories[pIdx].points[ptIdx][axis] = v;
+  syncPoints(rNum, pIdx, ptIdx);
+}
+
+function syncPoints(rNum, pIdx, ptIdx) {
+  let trajectories = rNum === 1 ? trajectories1 : trajectories2;
+  let p = trajectories[pIdx].points[ptIdx];
+  if (ptIdx === 2 && pIdx < trajectories.length - 1) { 
+    trajectories[pIdx+1].points[0].x = p.x; trajectories[pIdx+1].points[0].y = p.y; 
+  }
+  if (ptIdx === 0 && pIdx > 0) { 
+    trajectories[pIdx-1].points[2].x = p.x; trajectories[pIdx-1].points[2].y = p.y; 
+  }
+  trajectories.forEach(traj => {
+    if (traj.points[1].locked) {
+      traj.points[1].x = (traj.points[0].x + traj.points[2].x) / 2;
+      traj.points[1].y = (traj.points[0].y + traj.points[2].y) / 2;
+    }
+  });
+}
+
+function updateUI(rNum) {
+  const container = document.getElementById(`paths-container${rNum}`);
+  const trajectories = rNum === 1 ? trajectories1 : trajectories2;
+  container.innerHTML = '';
+  
+  trajectories.forEach((traj, pIdx) => {
+    let section = document.createElement('div');
+    section.className = 'path-section';
+    let pointsHtml = traj.points.map((pt, ptIdx) => {
+      if(pt.locked && pt.label === 'MID') return '';
+      return `
+        <div class="point-row">
+          <span style="color:${pt.color || '#fff'}; width:25px">${pt.label || 'P'}:</span>
+          X <input type="number" step="0.01" class="coord-input" value="${pt.x.toFixed(2)}" oninput="handleManualCoord(${rNum}, ${pIdx}, ${ptIdx}, 'x', this.value)">
+          Y <input type="number" step="0.01" class="coord-input" value="${pt.y.toFixed(2)}" oninput="handleManualCoord(${rNum}, ${pIdx}, ${ptIdx}, 'y', this.value)">
+        </div>`;
+    }).join('');
+
+    section.innerHTML = `
+      <label class="${rNum===2?'r2-label':''}">Path ${pIdx + 1} ${traj.points[1].locked ? '(Linear)' : '(Curve)'}</label>
+      <div style="margin-top:8px">${pointsHtml}</div>
+      <div class="heading-controls">
+        <div class="point-row"><span>Start:</span>
+          <select onchange="trajectories${rNum}[${pIdx}].startHeadingMode=this.value; updateUI(${rNum})">
+            <option value="tangent" ${traj.startHeadingMode==='tangent'?'selected':''}>Tangent</option>
+            <option value="reverse-tangent" ${traj.startHeadingMode==='reverse-tangent'?'selected':''}>Reverse Tangent</option>
+            <option value="manual" ${traj.startHeadingMode==='manual'?'selected':''}>Manual</option>
+          </select>
+          ${traj.startHeadingMode==='manual' ? `<input type="number" value="${traj.startManualAngle}" style="width:45px" oninput="trajectories${rNum}[${pIdx}].startManualAngle=parseFloat(this.value)">` : ''}
+        </div>
+        <div class="point-row">
+          <input type="checkbox" style="width:16px" ${traj.transitionEnabled?'checked':''} onchange="trajectories${rNum}[${pIdx}].transitionEnabled=this.checked; updateUI(${rNum})">
+          <span style="color:#ffcc00; font-size:10px">TRANSITION</span>
+        </div>
+        <div class="transition-settings ${traj.transitionEnabled ? '' : 'disabled-group'}">
+          <div class="point-row"><span>End:</span>
+            <select onchange="trajectories${rNum}[${pIdx}].endHeadingMode=this.value; updateUI(${rNum})">
+              <option value="tangent" ${traj.endHeadingMode==='tangent'?'selected':''}>Tangent</option>
+              <option value="reverse-tangent" ${traj.endHeadingMode==='reverse-tangent'?'selected':''}>Reverse Tangent</option>
+              <option value="manual" ${traj.endHeadingMode==='manual'?'selected':''}>Manual</option>
+            </select>
+            ${traj.endHeadingMode==='manual' ? `<input type="number" value="${traj.endManualAngle}" style="width:45px" oninput="trajectories${rNum}[${pIdx}].endManualAngle=parseFloat(this.value)">` : ''}
+          </div>
+          <div class="point-row"><span>Trigger:</span><input type="number" value="${traj.triggerDist}" step="0.1" oninput="trajectories${rNum}[${pIdx}].triggerDist=parseFloat(this.value)"></div>
+        </div>
+        <div class="point-row" style="margin-top:6px; border-top:1px dashed #444; padding-top:6px;">
+          <span style="color:#00ff88; font-size:11px">Wait Time (s):</span>
+          <input type="number" value="${traj.waitTime || 0}" step="0.1" min="0" style="width:55px" oninput="trajectories${rNum}[${pIdx}].waitTime=Math.max(0, parseFloat(this.value)||0)">
+        </div>
+        <button class="remove-btn" onclick="trajectories${rNum}.splice(${pIdx},1); updateUI(${rNum})">REMOVE</button>
+      </div>
+    `;
+    container.appendChild(section);
+  });
+}
+
+function draw() {
+  background(30); 
+  if (bgImage) image(bgImage, 0, 0, width, height);
+
+  // Draw Path Lines
+  trajectories1.forEach((traj, idx) => {
+    noFill(); stroke(0, 220, 255, idx === currentPathIndex1 ? 255 : 80); strokeWeight(2);
+    beginShape(); for(let t=0; t<=1; t+=0.02) { let p = getBezierPoint(traj.points, t); let s = mapMetersToPx(p.x, p.y); vertex(s.x, s.y); } endShape();
+  });
+
+  trajectories2.forEach((traj, idx) => {
+    noFill(); stroke(255, 150, 0, idx === currentPathIndex2 ? 255 : 80); strokeWeight(2);
+    beginShape(); for(let t=0; t<=1; t+=0.02) { let p = getBezierPoint(traj.points, t); let s = mapMetersToPx(p.x, p.y); vertex(s.x, s.y); } endShape();
+  });
+
+  let speedMps = parseFloat(document.getElementById('speed-slider').value);
+
+  if (isPlaying) {
+    let moveDist = speedMps / 60; 
+    let deltaTime = 1 / 60; 
+
+    // Robot 1 Advance
+    if (trajectories1.length > 0 && currentPathIndex1 < trajectories1.length) {
+      let currentTraj1 = trajectories1[currentPathIndex1];
+      if (pathProgress1 < 1) {
+        let deriv1 = getBezierDerivative(currentTraj1.points, pathProgress1);
+        let mag1 = sqrt(deriv1.x**2 + deriv1.y**2);
+        pathProgress1 += mag1 > 0 ? moveDist / mag1 : 0.01;
+        if (pathProgress1 >= 1) {
+          pathProgress1 = 1;
+          waitTimer1 = currentTraj1.waitTime || 0;
+        }
+      } else if (waitTimer1 > 0) {
+        waitTimer1 -= deltaTime;
+      } else if (currentPathIndex1 < trajectories1.length - 1) {
+        currentPathIndex1++;
+        pathProgress1 = 0;
+      }
+    }
+
+    // Robot 2 Advance
+    if (trajectories2.length > 0 && currentPathIndex2 < trajectories2.length) {
+      let currentTraj2 = trajectories2[currentPathIndex2];
+      if (pathProgress2 < 1) {
+        let deriv2 = getBezierDerivative(currentTraj2.points, pathProgress2);
+        let mag2 = sqrt(deriv2.x**2 + deriv2.y**2);
+        pathProgress2 += mag2 > 0 ? moveDist / mag2 : 0.01;
+        if (pathProgress2 >= 1) {
+          pathProgress2 = 1;
+          waitTimer2 = currentTraj2.waitTime || 0;
+        }
+      } else if (waitTimer2 > 0) {
+        waitTimer2 -= deltaTime;
+      } else if (currentPathIndex2 < trajectories2.length - 1) {
+        currentPathIndex2++;
+        pathProgress2 = 0;
+      }
+    }
+
+    let r1Done = currentPathIndex1 >= trajectories1.length - 1 && pathProgress1 >= 1 && waitTimer1 <= 0;
+    let r2Done = currentPathIndex2 >= trajectories2.length - 1 && pathProgress2 >= 1 && waitTimer2 <= 0;
+
+    if (r1Done && r2Done) {
+      isPlaying = false;
+      updatePlayBtn();
+    }
+
+    document.getElementById('progress-scrubber').value = getGlobalProgress();
+  }
+
+  processAndDrawRobot(1, currentPathIndex1, pathProgress1, vectorsVisible1);
+  processAndDrawRobot(2, currentPathIndex2, pathProgress2, vectorsVisible2);
+
+  drawControlPoints(trajectories1);
+  drawControlPoints(trajectories2);
+}
+
+function processAndDrawRobot(rNum, pathIdx, progress, showVectors) {
+  let trajectories = rNum === 1 ? trajectories1 : trajectories2;
+  if (!trajectories.length) return;
+
+  let offsetM = parseFloat(document.getElementById(`offset-slider${rNum}`).value);
+  let speedMps = parseFloat(document.getElementById('speed-slider').value);
+
+  let traj = trajectories[pathIdx];
+  let segDist = getSegmentDistance(trajectories, pathIdx, progress);
+  
+  let waitTimeRemaining = rNum === 1 ? waitTimer1 : waitTimer2;
+  if (progress >= 1 && waitTimeRemaining > 0) {
+    document.getElementById(`seg-dist-val${rNum}`).innerText = `WAIT ${waitTimeRemaining.toFixed(1)}s`;
+  } else {
+    document.getElementById(`seg-dist-val${rNum}`).innerText = `${segDist.toFixed(2)}m`;
+  }
+
+  let curvePos = getBezierPoint(traj.points, progress);
+  let deriv = getBezierDerivative(traj.points, progress);
+
+  let derivMag = sqrt(deriv.x**2 + deriv.y**2);
+  let normX = 0, normY = 0;
+  if (derivMag > 0) {
+    normX = -deriv.y / derivMag;
+    normY =  deriv.x / derivMag;
+  }
+
+  let robotMx = curvePos.x + normX * offsetM;
+  let robotMy = curvePos.y + normY * offsetM;
+
+  let startH;
+  if (traj.startHeadingMode === 'tangent') startH = atan2(deriv.y, deriv.x);
+  else if (traj.startHeadingMode === 'reverse-tangent') startH = atan2(deriv.y, deriv.x) + PI;
+  else startH = radians(traj.startManualAngle);
+
+  let finalH = startH;
+  if (traj.transitionEnabled && segDist < traj.triggerDist) {
+    let endTargetH;
+    let endDeriv = getBezierDerivative(traj.points, 1.0);
+    if (traj.endHeadingMode === 'tangent') endTargetH = atan2(endDeriv.y, endDeriv.x);
+    else if (traj.endHeadingMode === 'reverse-tangent') endTargetH = atan2(endDeriv.y, endDeriv.x) + PI;
+    else endTargetH = radians(traj.endManualAngle);
+    
+    let blend = map(segDist, traj.triggerDist, 0, 0, 1);
+    finalH = lerpAngle(startH, endTargetH, constrain(blend, 0, 1));
+  }
+
+  drawRobot(robotMx, robotMy, finalH, deriv, speedMps, curvePos, offsetM, showVectors);
+}
+
+function drawRobot(mx, my, h, deriv, speed, curvePos, offsetM, showVectors) {
+  let pos = mapMetersToPx(mx, my), rPx = (ROBOT_SIZE_M/FIELD_SIZE_M)*width;
+
+  push(); 
+  translate(pos.x, pos.y); 
+  rotate(HALF_PI - h); 
+  imageMode(CENTER);
+  if (robotImg) {
+    image(robotImg, 0, 0, rPx, rPx);
+  }
+  fill(255, 0, 0); noStroke(); ellipse(rPx/2, 0, 6);
+  pop();
+
+  if (showVectors) {
+    let curveScreen = mapMetersToPx(curvePos.x, curvePos.y);
+    let offsetPx = abs(offsetM) * (width / FIELD_SIZE_M);
+    let toCurveDx = curveScreen.x - pos.x;
+    let toCurveDy = curveScreen.y - pos.y;
+    let toCurveDist = sqrt(toCurveDx*toCurveDx + toCurveDy*toCurveDy);
+    if (toCurveDist < 0.001) toCurveDist = 0.001;
+    let corrEndX = pos.x + (toCurveDx / toCurveDist) * offsetPx;
+    let corrEndY = pos.y + (toCurveDy / toCurveDist) * offsetPx;
+    drawArrow(pos.x, pos.y, corrEndX, corrEndY, color(255, 0, 255));
+
+    let scale = width / FIELD_SIZE_M;
+    let tanPxX = deriv.y * scale;
+    let tanPxY = deriv.x * scale;
+    let tanPxMag = sqrt(tanPxX*tanPxX + tanPxY*tanPxY);
+    if (tanPxMag < 0.001) tanPxMag = 0.001;
+    let pathVecLen = speed * 30;
+    let pathEndX = pos.x + (tanPxX / tanPxMag) * pathVecLen;
+    let pathEndY = pos.y + (tanPxY / tanPxMag) * pathVecLen;
+    drawArrow(pos.x, pos.y, pathEndX, pathEndY, color(255, 255, 0));
+
+    let resEndX = pos.x + (corrEndX - pos.x) + (pathEndX - pos.x);
+    let resEndY = pos.y + (corrEndY - pos.y) + (pathEndY - pos.y);
+    drawArrow(pos.x, pos.y, resEndX, resEndY, color(173, 216, 230));
+  }
+}
+
+function drawControlPoints(trajectories) {
+  trajectories.forEach(t => t.points.forEach(pt => {
+    if(!pt.locked && pt.color) { 
+      let p = mapMetersToPx(pt.x, pt.y); 
+      fill(pt.color); noStroke(); ellipse(p.x, p.y, 8); 
+    }
+  }));
+}
+
+function drawArrow(x1, y1, x2, y2, col) {
+  let dx = x2 - x1, dy = y2 - y1;
+  let len = sqrt(dx*dx + dy*dy);
+  if (len < 1) return;
+  stroke(col); strokeWeight(2); fill(col);
+  line(x1, y1, x2, y2);
+  push();
+  translate(x2, y2);
+  rotate(atan2(dy, dx));
+  let hs = min(10, len * 0.4);
+  triangle(0, 0, -hs, -hs*0.4, -hs, hs*0.4);
+  pop();
+}
+
+function lerpAngle(a, b, t) {
+  let diff = ((b - a + PI) % TWO_PI) - PI;
+  return a + (diff < -PI ? diff + TWO_PI : diff) * t;
+}
+
+function getBezierPoint(pts, t) {
+  return {
+    x: (1-t)**2 * pts[0].x + 2*(1-t)*t * pts[1].x + t**2 * pts[2].x,
+    y: (1-t)**2 * pts[0].y + 2*(1-t)*t * pts[1].y + t**2 * pts[2].y
+  };
+}
+
+function getBezierDerivative(pts, t) {
+  return {
+    x: 2*(1-t)*(pts[1].x - pts[0].x) + 2*t*(pts[2].x - pts[1].x),
+    y: 2*(1-t)*(pts[1].y - pts[0].y) + 2*t*(pts[2].y - pts[1].y)
+  };
+}
+
+function getSegmentDistance(trajectories, idx, startT) {
+  let traj = trajectories[idx], total = 0, prev = getBezierPoint(traj.points, startT);
+  for (let t = startT + 0.01; t <= 1.001; t += 0.01) {
+    let curr = getBezierPoint(traj.points, min(t, 1));
+    total += dist(prev.x, prev.y, curr.x, curr.y); prev = curr;
+  }
+  return total;
+}
+
+function setGlobalProgress(t) {
+  if (trajectories1.length > 0) {
+    let scaled1 = t * trajectories1.length;
+    currentPathIndex1 = floor(constrain(scaled1, 0, trajectories1.length - 0.001));
+    pathProgress1 = scaled1 - currentPathIndex1;
+    waitTimer1 = 0;
+  }
+  if (trajectories2.length > 0) {
+    let scaled2 = t * trajectories2.length;
+    currentPathIndex2 = floor(constrain(scaled2, 0, trajectories2.length - 0.001));
+    pathProgress2 = scaled2 - currentPathIndex2;
+    waitTimer2 = 0;
+  }
+}
+
+function getGlobalProgress() { 
+  let prog1 = trajectories1.length ? (currentPathIndex1 + pathProgress1) / trajectories1.length : 0;
+  let prog2 = trajectories2.length ? (currentPathIndex2 + pathProgress2) / trajectories2.length : 0;
+  return max(prog1, prog2);
+}
+
+function mapMetersToPx(mx, my) { return { x: map(my, -FIELD_SIZE_M/2, FIELD_SIZE_M/2, 0, width), y: map(mx, -FIELD_SIZE_M/2, FIELD_SIZE_M/2, 0, height) }; }
+function mapPxToMeters(px, py) { return { y: map(px, 0, width, -FIELD_SIZE_M/2, FIELD_SIZE_M/2), x: map(py, 0, height, -FIELD_SIZE_M/2, FIELD_SIZE_M/2) }; }
+
+function mousePressed() {
+  [ {list: trajectories1, rNum: 1}, {list: trajectories2, rNum: 2} ].forEach(group => {
+    group.list.forEach((t, pi) => t.points.forEach((pt, pti) => {
+      if(!pt.locked && dist(mouseX, mouseY, mapMetersToPx(pt.x, pt.y).x, mapMetersToPx(pt.x, pt.y).y) < 15) {
+        draggingPoint = { rNum: group.rNum, pi, pti };
+      }
+    }));
+  });
+}
+
+function mouseDragged() {
+  if (draggingPoint) {
+    let m = mapPxToMeters(mouseX, mouseY);
+    let trajectories = draggingPoint.rNum === 1 ? trajectories1 : trajectories2;
+    trajectories[draggingPoint.pi].points[draggingPoint.pti].x = m.x;
+    trajectories[draggingPoint.pi].points[draggingPoint.pti].y = m.y;
+    syncPoints(draggingPoint.rNum, draggingPoint.pi, draggingPoint.pti);
+    updateUI(draggingPoint.rNum);
+  }
+}
+
+function mouseReleased() { draggingPoint = null; }
+function updatePlayBtn() { document.getElementById('play-btn').innerText = isPlaying ? "PAUSE" : "PLAY"; }
+</script>
+</body>
+</html>
