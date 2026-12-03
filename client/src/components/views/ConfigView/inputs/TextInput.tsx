@@ -75,10 +75,7 @@ const TextInput = <T,>({
   return (
     <input
       id={id}
-      className={clsx(
-        'dashboard-input',
-        !valid && 'dashboard-input-invalid',
-      )}
+      className={clsx('dashboard-input', !valid && 'dashboard-input-invalid')}
       ref={inputRef}
       type={showArrows ? 'number' : 'text'}
       size={15}

@@ -35,11 +35,7 @@ const EnumInput: React.FC<Props> = ({
         </option>
       ))}
     </select>
-    <button
-      className="dashboard-button"
-      type="button"
-      onClick={onSave}
-    >
+    <button className="dashboard-button" type="button" onClick={onSave}>
       Save
     </button>
   </span>
