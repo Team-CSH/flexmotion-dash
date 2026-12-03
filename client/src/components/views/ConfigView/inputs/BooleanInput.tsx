@@ -21,11 +21,7 @@ const BooleanInput: React.FC<Props> = ({ id, value, onChange, onSave }) => (
         })
       }
     />
-    <button
-      className="dashboard-button"
-      type="button"
-      onClick={onSave}
-    >
+    <button className="dashboard-button" type="button" onClick={onSave}>
       Save
     </button>
   </span>
