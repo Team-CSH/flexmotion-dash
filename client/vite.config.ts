@@ -34,6 +34,7 @@ export default defineConfig({
 
           const contentType = {
             '.html': 'text/html; charset=utf-8',
+            '.js': 'text/javascript; charset=utf-8',
             '.png': 'image/png',
           }[path.extname(relativePath)];
           if (!contentType) {
