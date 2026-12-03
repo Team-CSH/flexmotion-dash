@@ -36,11 +36,8 @@ const EnumInput: React.FC<Props> = ({
       ))}
     </select>
     <button
-      className={`
-      dark:text-primary-50 rounded border border-gray-200 bg-gray-100 px-2
-      transition hover:border-gray-400 hover:shadow focus:border-gray-500
-      focus:bg-gray-300 dark:border-transparent dark:bg-primary-600 dark:highlight-primary-100/30 dark:hover:border-primary-400/80 dark:hover:shadow-md dark:hover:shadow-blue-200/20 dark:focus:bg-primary-700
-    `}
+      className="dashboard-button"
+      type="button"
       onClick={onSave}
     >
       Save

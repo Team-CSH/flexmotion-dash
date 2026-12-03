@@ -65,7 +65,7 @@ const BaseViewIcons = ({
   ...props
 }: JSX.IntrinsicElements['div']) => (
   <div
-    className={`bg-primary-500/15 mr-3 flex items-center space-x-1 border-b border-b-primary-400/40 pr-3 dark:border-b-primary-300/30 dark:bg-primary-500/25 ${className}`}
+    className={`bg-primary-500/15 flex items-center space-x-1 border-b border-b-primary-400/40 pr-3 dark:border-b-primary-300/30 dark:bg-primary-500/25 ${className}`}
     {...props}
   >
     {children}

@@ -60,3 +60,27 @@ select {
   @apply focus:border-primary-200 focus:outline-none focus:ring-1 focus:ring-primary-200/40;
   @apply disabled:cursor-not-allowed disabled:opacity-60;
 }
+
+.dashboard-input {
+  @apply rounded-md border border-primary-300/50 bg-primary-700/70 px-3 py-1 text-slate-100 transition;
+  @apply hover:border-primary-200/70 focus:border-primary-200 focus:outline-none focus:ring-1 focus:ring-primary-200/40;
+}
+
+.dashboard-input-invalid {
+  @apply border-rose-400/70 bg-rose-900/30;
+}
+
+.dashboard-input-invalid:focus {
+  @apply border-rose-300 ring-rose-300/40;
+}
+
+.dashboard-button {
+  @apply inline-flex h-8 items-center justify-center rounded-md border border-primary-300/50 bg-primary-700/70 px-3 text-xs font-semibold text-slate-100 transition;
+  @apply hover:border-primary-200/70 hover:bg-primary-600/80;
+  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-200/40;
+}
+
+.dashboard-checkbox {
+  @apply h-4 w-4 rounded border-primary-300/50 bg-primary-800 text-primary-300 transition;
+  @apply focus:ring-2 focus:ring-primary-200/40 focus:ring-offset-2 focus:ring-offset-primary-900;
+}
