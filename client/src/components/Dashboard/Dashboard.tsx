@@ -55,7 +55,7 @@ export default function Dashboard() {
             </span>
             <select
               aria-label="Dashboard layout"
-              className="dashboard-select h-9 max-w-32 px-3 text-xs font-medium sm:max-w-none sm:text-sm"
+              className="dashboard-select max-w-32 h-9 px-3 text-xs font-medium sm:max-w-none sm:text-sm"
               value={layoutPreset as LayoutPresetType}
               onChange={(evt) =>
                 dispatch(saveLayoutPreset(evt.target.value as LayoutPresetType))

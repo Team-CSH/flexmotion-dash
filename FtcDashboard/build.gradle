@@ -39,6 +39,9 @@ node {
     nodeModulesDir = file("${project.projectDir}/../client")
 }
 
+yarn_build.dependsOn yarn
+yarn_lint.dependsOn yarn
+
 task cleanDashAssets(type: Delete) {
     delete "${android.sourceSets.getByName("main").assets.srcDirs[0]}/dash"
 }
