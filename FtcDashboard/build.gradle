@@ -50,6 +50,7 @@ task copyDashAssets(type: Copy) {
     into "${android.sourceSets.getByName("main").assets.srcDirs[0]}/dash"
 }
 
+copyDashAssets.dependsOn "yarn_build"
 copyDashAssets.dependsOn cleanDashAssets
 
 android.libraryVariants.all { variant ->

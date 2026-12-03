@@ -40,13 +40,26 @@ type OpModeViewProps = ConnectedProps<typeof connector> &
   BaseViewProps &
   BaseViewHeadingProps;
 
+type ActionButtonProps = JSX.IntrinsicElements['button'] & {
+  variant: 'init' | 'start' | 'stop';
+};
+
+const actionButtonStyles = {
+  init:
+    'border-primary-300/50 bg-primary-700/70 text-white hover:border-primary-200/70 hover:bg-primary-600/80 focus-visible:ring-primary-200/40',
+  start:
+    'border-emerald-400/50 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25 focus-visible:ring-emerald-300/40',
+  stop:
+    'border-rose-400/50 bg-rose-500/15 text-rose-200 hover:bg-rose-500/25 focus-visible:ring-rose-300/40',
+} as const;
+
 const ActionButton = ({
   children,
-  className,
+  variant,
   ...props
-}: JSX.IntrinsicElements['button']) => (
+}: ActionButtonProps) => (
   <button
-    className={`ml-2 rounded-md border py-1 px-3 shadow-md ${className}`}
+    className={`inline-flex h-9 min-w-[3.5rem] items-center justify-center rounded-md border px-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-60 ${actionButtonStyles[variant]}`}
     {...props}
   >
     {children}
@@ -118,11 +131,7 @@ class OpModeView extends Component<OpModeViewProps, OpModeViewState> {
   renderInitButton() {
     return (
       <ActionButton
-        className={`
-          border-blue-300 bg-blue-200 transition-colors
-          dark:border-transparent dark:bg-blue-600 dark:text-blue-50 dark:highlight-white/30
-          dark:hover:border-blue-400/80 dark:focus:bg-blue-700
-        `}
+        variant="init"
         onClick={() => this.props.initOpMode(this.state.selectedOpMode)}
       >
         Init
@@ -133,11 +142,7 @@ class OpModeView extends Component<OpModeViewProps, OpModeViewState> {
   renderStartButton() {
     return (
       <ActionButton
-        className={`
-          border-green-200 bg-green-100 transition-colors
-          dark:border-transparent dark:bg-green-500 dark:text-green-50 dark:highlight-white/30
-          dark:hover:border-green-300/80 dark:focus:bg-green-600
-        `}
+        variant="start"
         onClick={() => this.props.startOpMode()}
       >
         Start
@@ -148,11 +153,7 @@ class OpModeView extends Component<OpModeViewProps, OpModeViewState> {
   renderStopButton() {
     return (
       <ActionButton
-        className={`
-          border-red-200 bg-red-100 transition-colors
-          dark:border-transparent dark:bg-red-500 dark:text-red-50 dark:highlight-white/30
-          dark:hover:border-red-300/80 dark:focus:bg-red-600
-        `}
+        variant="stop"
         onClick={() => this.props.stopOpMode()}
       >
         Stop
@@ -169,10 +170,10 @@ class OpModeView extends Component<OpModeViewProps, OpModeViewState> {
       return this.renderInitButton();
     } else if (activeOpModeStatus === OpModeStatus.INIT) {
       return (
-        <span>
+        <>
           {this.renderStartButton()}
           {this.renderStopButton()}
-        </span>
+        </>
       );
     } else if (activeOpModeStatus === OpModeStatus.RUNNING) {
       return this.renderStopButton();
@@ -255,13 +256,24 @@ class OpModeView extends Component<OpModeViewProps, OpModeViewState> {
             Op Mode
           </BaseViewHeading>
           <BaseViewBody className="flex-center">
-            <select
-              aria-label="Op mode"
-              className="dashboard-select h-9 w-full max-w-md px-3 text-sm font-medium"
-              disabled
-            >
-              <option>Connect to a robot to load op modes</option>
-            </select>
+            <div className="flex w-full flex-wrap items-center gap-2">
+              <select
+                aria-label="Op mode"
+                className="dashboard-select h-9 min-w-0 flex-1 basis-48 px-3 text-sm font-medium"
+                disabled
+              >
+                <option>Connect to robot</option>
+              </select>
+              <ActionButton variant="init" disabled>
+                Init
+              </ActionButton>
+              <ActionButton variant="start" disabled>
+                Start
+              </ActionButton>
+              <ActionButton variant="stop" disabled>
+                Stop
+              </ActionButton>
+            </div>
           </BaseViewBody>
         </BaseView>
       );
@@ -316,20 +328,21 @@ class OpModeView extends Component<OpModeViewProps, OpModeViewState> {
             </ToolTip>
           </div>
         </div>
-        <BaseViewBody>
-          <select
-            className={`
-              dashboard-select m-1 mr-2 h-9 w-full max-w-md px-3 text-sm font-medium
-            `}
-            value={this.state.selectedOpMode}
-            disabled={
-              activeOpMode !== STOP_OP_MODE_TAG || opModeInfoList.length === 0
-            }
-            onChange={this.onChange}
-          >
-            {this.renderOpModeOptions()}
-          </select>
-          {this.renderButtons()}
+        <BaseViewBody className="flex flex-col gap-3 py-3">
+          <div className="flex w-full flex-wrap items-center gap-2">
+            <select
+              aria-label="Op mode"
+              className="dashboard-select h-9 min-w-0 flex-1 basis-48 px-3 text-sm font-medium"
+              value={this.state.selectedOpMode}
+              disabled={
+                activeOpMode !== STOP_OP_MODE_TAG || opModeInfoList.length === 0
+              }
+              onChange={this.onChange}
+            >
+              {this.renderOpModeOptions()}
+            </select>
+            {this.renderButtons()}
+          </div>
           {errorMessage !== '' && (
             <p className="error mt-5 ml-1">Error: {errorMessage}</p>
           )}

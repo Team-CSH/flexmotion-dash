@@ -39,12 +39,16 @@ implementation('com.acmerobotics.dashboard:dashboard:0.6.0') {
 
 ### Development
 
-1. Install [node](https://nodejs.org/en/download/) and [yarn](https://yarnpkg.com/en/docs/install) if not installed already.
+1. Install [Node.js](https://nodejs.org/en/download/) if it is not installed already.
 
-1. Run `yarn` in `FtcDashboard/dash/` (_this only needs to be done once!_).
+1. In `client/`, run `npm install` once to install the dashboard dependencies.
 
-1. Optionally specify the server IP address through the environment variable `VITE_REACT_APP_HOST`. I prefer to save `VITE_REACT_APP_HOST=<insert IP>` in `.env.development.local` or prefix the following command with `VITE_REACT_APP_HOST=<insert IP> `.
+1. To preview the latest client against a robot, set `VITE_REACT_APP_HOST` to its address. The default Control Hub address is `192.168.43.1`; a phone RC is `192.168.49.1`. For example:
 
-1. Run `yarn start` to start the development server.
+   ```sh
+   VITE_REACT_APP_HOST=192.168.43.1 npm run dev -- --host 0.0.0.0
+   ```
 
-1. Navigate to `localhost:3000` (although the previous command will likely open it for you).
+   Run this from `client/`. Open `http://localhost:5173/dash/` to use the current source with the robot's WebSocket. Use the phone RC address instead when applicable.
+
+1. Gradle builds rebuild the client and copy it into the robot-served assets. To update a robot's installed dashboard, rebuild and deploy the dashboard library/app after making client changes.
