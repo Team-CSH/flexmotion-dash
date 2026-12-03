@@ -45,19 +45,13 @@ type ActionButtonProps = JSX.IntrinsicElements['button'] & {
 };
 
 const actionButtonStyles = {
-  init:
-    'border-primary-300/50 bg-primary-700/70 text-white hover:border-primary-200/70 hover:bg-primary-600/80 focus-visible:ring-primary-200/40',
+  init: 'border-primary-300/50 bg-primary-700/70 text-white hover:border-primary-200/70 hover:bg-primary-600/80 focus-visible:ring-primary-200/40',
   start:
     'border-emerald-400/50 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25 focus-visible:ring-emerald-300/40',
-  stop:
-    'border-rose-400/50 bg-rose-500/15 text-rose-200 hover:bg-rose-500/25 focus-visible:ring-rose-300/40',
+  stop: 'border-rose-400/50 bg-rose-500/15 text-rose-200 hover:bg-rose-500/25 focus-visible:ring-rose-300/40',
 } as const;
 
-const ActionButton = ({
-  children,
-  variant,
-  ...props
-}: ActionButtonProps) => (
+const ActionButton = ({ children, variant, ...props }: ActionButtonProps) => (
   <button
     className={`inline-flex h-9 min-w-[3.5rem] items-center justify-center rounded-md border px-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-60 ${actionButtonStyles[variant]}`}
     {...props}
@@ -141,10 +135,7 @@ class OpModeView extends Component<OpModeViewProps, OpModeViewState> {
 
   renderStartButton() {
     return (
-      <ActionButton
-        variant="start"
-        onClick={() => this.props.startOpMode()}
-      >
+      <ActionButton variant="start" onClick={() => this.props.startOpMode()}>
         Start
       </ActionButton>
     );
@@ -152,10 +143,7 @@ class OpModeView extends Component<OpModeViewProps, OpModeViewState> {
 
   renderStopButton() {
     return (
-      <ActionButton
-        variant="stop"
-        onClick={() => this.props.stopOpMode()}
-      >
+      <ActionButton variant="stop" onClick={() => this.props.stopOpMode()}>
         Stop
       </ActionButton>
     );

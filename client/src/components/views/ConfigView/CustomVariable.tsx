@@ -276,7 +276,7 @@ class CustomVariable extends Component<Props, State> {
       <tr className="mb-2 block overflow-hidden rounded-md border border-primary-400/30 bg-primary-900/25 last:mb-0">
         <td className="block">
           <div
-            className="option-header flex w-full cursor-pointer items-center gap-2 px-2 py-1.5 transition-colors hover:bg-primary-700/35"
+            className="option-header hover:bg-primary-700/35 flex w-full cursor-pointer items-center gap-2 px-2 py-1.5 transition-colors"
             onClick={this.toggleVisibility}
           >
             <div
