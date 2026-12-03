@@ -210,55 +210,66 @@ const ConfigView = ({
           </BaseViewIconButton>
         </BaseViewIcons>
       </div>
-      <BaseViewBody>
-        <table className="block h-full">
-          <tbody className="block">
-            {sortedKeys.map((key) => (
-              <CustomVariable
-                key={key}
-                name={key}
-                path={id ? `${id}.${key}` : key}
-                // invariant 2: children of the root are custom
-                state={rootValue[key] as CustomVarState}
-                baseline={
-                  configBaseline?.__type === 'custom' &&
-                  configBaseline?.__value &&
-                  typeof configBaseline.__value === 'object' &&
-                  !Array.isArray(configBaseline.__value)
-                    ? configBaseline.__value[key] || null
-                    : null
-                }
-                showOnlyModified={showOnlyModified}
-                onChange={(newState) =>
-                  dispatch({
-                    type: 'UPDATE_CONFIG',
-                    configRoot: {
-                      __type: 'custom',
-                      __value: sortedKeys.reduce(
-                        (acc, key2) => ({
-                          ...acc,
-                          [key2]: key === key2 ? newState : rootValue[key2],
-                        }),
-                        {},
-                      ),
-                    },
-                  })
-                }
-                onSave={(variable) =>
-                  dispatch({
-                    type: 'SAVE_CONFIG',
-                    configDiff: {
-                      __type: 'custom',
-                      __value: {
-                        [key]: variable,
+      <BaseViewBody className="py-3">
+        {sortedKeys.length === 0 ? (
+          <div className="rounded-md border border-primary-300/30 bg-primary-800/35 px-4 py-3 text-center">
+            <p className="text-sm font-medium text-slate-200">
+              No configuration loaded
+            </p>
+            <p className="mt-1 text-xs text-slate-400">
+              Connect to a robot to view and edit configuration values.
+            </p>
+          </div>
+        ) : (
+          <table className="block h-full">
+            <tbody className="block">
+              {sortedKeys.map((key) => (
+                <CustomVariable
+                  key={key}
+                  name={key}
+                  path={id ? `${id}.${key}` : key}
+                  // invariant 2: children of the root are custom
+                  state={rootValue[key] as CustomVarState}
+                  baseline={
+                    configBaseline?.__type === 'custom' &&
+                    configBaseline?.__value &&
+                    typeof configBaseline.__value === 'object' &&
+                    !Array.isArray(configBaseline.__value)
+                      ? configBaseline.__value[key] || null
+                      : null
+                  }
+                  showOnlyModified={showOnlyModified}
+                  onChange={(newState) =>
+                    dispatch({
+                      type: 'UPDATE_CONFIG',
+                      configRoot: {
+                        __type: 'custom',
+                        __value: sortedKeys.reduce(
+                          (acc, key2) => ({
+                            ...acc,
+                            [key2]: key === key2 ? newState : rootValue[key2],
+                          }),
+                          {},
+                        ),
                       },
-                    },
-                  })
-                }
-              />
-            ))}
-          </tbody>
-        </table>
+                    })
+                  }
+                  onSave={(variable) =>
+                    dispatch({
+                      type: 'SAVE_CONFIG',
+                      configDiff: {
+                        __type: 'custom',
+                        __value: {
+                          [key]: variable,
+                        },
+                      },
+                    })
+                  }
+                />
+              ))}
+            </tbody>
+          </table>
+        )}
       </BaseViewBody>
     </BaseView>
   );

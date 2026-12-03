@@ -53,3 +53,10 @@ input {
 select {
   background-position: right 0.15rem center;
 }
+
+.dashboard-select {
+  @apply rounded-md border border-primary-300/50 bg-primary-700/70 text-white transition;
+  @apply hover:border-primary-200/70 hover:bg-primary-600/80;
+  @apply focus:border-primary-200 focus:outline-none focus:ring-1 focus:ring-primary-200/40;
+  @apply disabled:cursor-not-allowed disabled:opacity-60;
+}

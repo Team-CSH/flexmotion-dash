@@ -255,9 +255,13 @@ class OpModeView extends Component<OpModeViewProps, OpModeViewState> {
             Op Mode
           </BaseViewHeading>
           <BaseViewBody className="flex-center">
-            <h3 className="text-md text-center">
-              Op mode controls have not initialized
-            </h3>
+            <select
+              aria-label="Op mode"
+              className="dashboard-select h-9 w-full max-w-md px-3 text-sm font-medium"
+              disabled
+            >
+              <option>Connect to a robot to load op modes</option>
+            </select>
           </BaseViewBody>
         </BaseView>
       );
@@ -315,10 +319,7 @@ class OpModeView extends Component<OpModeViewProps, OpModeViewState> {
         <BaseViewBody>
           <select
             className={`
-              m-1 mr-2 rounded border border-gray-300 bg-gray-200 p-1 pr-6 
-              shadow-md transition focus:border-primary-500
-              focus:ring-primary-500 disabled:text-gray-600 disabled:shadow-none
-              dark:border-slate-500/80 dark:bg-slate-700 dark:text-slate-200
+              dashboard-select m-1 mr-2 h-9 w-full max-w-md px-3 text-sm font-medium
             `}
             value={this.state.selectedOpMode}
             disabled={

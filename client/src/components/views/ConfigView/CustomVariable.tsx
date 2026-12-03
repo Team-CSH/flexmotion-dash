@@ -273,23 +273,22 @@ class CustomVariable extends Component<Props, State> {
     };
 
     return (
-      <tr className="block">
+      <tr className="mb-2 block overflow-hidden rounded-md border border-primary-400/30 bg-primary-900/25 last:mb-0">
         <td className="block">
           <div
-            className="option-header flex cursor-pointer items-center py-1"
+            className="option-header flex w-full cursor-pointer items-center gap-2 px-2 py-1.5 transition-colors hover:bg-primary-700/35"
             onClick={this.toggleVisibility}
           >
             <div
               className={clsx(
                 'flex-center h-7 w-7 transform rounded-full border transition',
-                'border-gray-200 bg-gray-100 hover:border-gray-400 hover:bg-gray-200',
-                'dark:border-slate-500/80 dark:bg-slate-700 dark:text-slate-200',
+                'border-primary-300/40 bg-primary-800/60 text-slate-200 hover:border-primary-200/70 hover:bg-primary-700/70',
                 !this.state.expanded && '-rotate-90',
               )}
             >
               <ExpandedMoreIcon className="h-6 w-6" />
             </div>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-1 items-center justify-between">
               <div className="flex items-center">
                 <span
                   style={

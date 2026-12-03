@@ -19,10 +19,7 @@ const EnumInput: React.FC<Props> = ({
     <select
       id={id}
       className={`
-        valid focus: mr-4 rounded border border-gray-300
-        bg-gray-100 py-0
-        shadow-sm transition hover:border-gray-400 hover:shadow focus:border-primary-500 focus:shadow-primary-600 focus:ring-primary-600
-        dark:border-slate-500/80 dark:bg-slate-700 dark:text-slate-200
+        dashboard-select mr-4 h-8 px-2 py-0 text-sm
       `}
       value={value}
       onChange={(evt) =>
