@@ -212,7 +212,7 @@ const ConfigView = ({
       </div>
       <BaseViewBody className="py-3">
         {sortedKeys.length === 0 ? (
-          <div className="rounded-md border border-primary-300/30 bg-primary-800/35 px-4 py-3 text-center">
+          <div className="bg-primary-800/35 rounded-md border border-primary-300/30 px-4 py-3 text-center">
             <p className="text-sm font-medium text-slate-200">
               No configuration loaded
             </p>
