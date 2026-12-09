@@ -60,7 +60,9 @@ public class TestDashboardInstance {
 
             List<OpModeInfo> opModeInfoList =
                     opModeManager.getTestOpModes().stream()
-                            .map(testOpMode -> new OpModeInfo(testOpMode.getName(), "Test", "TELEOP"))
+                            .map(
+                                    testOpMode ->
+                                            new OpModeInfo(testOpMode.getName(), "Test", "TELEOP"))
                             .collect(Collectors.toList());
 
             send(new ReceiveOpModeList(opModeInfoList));
