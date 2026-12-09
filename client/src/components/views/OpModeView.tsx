@@ -130,7 +130,10 @@ class OpModeView extends Component<OpModeViewProps, OpModeViewState> {
   getModesByFlavor(flavor: 'AUTONOMOUS' | 'TELEOP') {
     return this.props.opModeInfoList
       .filter((opModeInfo) => opModeInfo.flavor?.toUpperCase() === flavor)
-      .sort((a, b) => a.name.localeCompare(b.name));
+      .sort(
+        (a, b) =>
+          a.group.localeCompare(b.group) || a.name.localeCompare(b.name),
+      );
   }
 
   isSelectedAutonomous() {
@@ -144,6 +147,17 @@ class OpModeView extends Component<OpModeViewProps, OpModeViewState> {
     label: 'Autonomous' | 'TeleOp',
   ) {
     const modes = this.getModesByFlavor(flavor);
+    const modesByGroup = modes.reduce<Record<string, typeof modes>>(
+      (groups, mode) => {
+        const group = mode.group.trim() || 'Ungrouped';
+        if (!groups[group]) {
+          groups[group] = [];
+        }
+        groups[group].push(mode);
+        return groups;
+      },
+      {},
+    );
     const isActiveModeInMenu = modes.some(
       (mode) => mode.name === this.state.selectedOpMode,
     );
@@ -165,10 +179,14 @@ class OpModeView extends Component<OpModeViewProps, OpModeViewState> {
         <option value="" disabled>
           {modes.length === 0 ? `No ${label} modes` : label}
         </option>
-        {modes.map((mode) => (
-          <option key={mode.name} value={mode.name}>
-            {mode.name}
-          </option>
+        {Object.entries(modesByGroup).map(([group, groupModes]) => (
+          <optgroup key={group} label={group}>
+            {groupModes.map((mode) => (
+              <option key={mode.name} value={mode.name}>
+                {mode.name}
+              </option>
+            ))}
+          </optgroup>
         ))}
       </select>
     );

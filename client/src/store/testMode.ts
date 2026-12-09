@@ -5,8 +5,13 @@ import { StatusState } from '@/store/types/status';
 import { Telemetry } from '@/store/types/telemetry';
 
 export const TEST_OP_MODES = [
+  { name: 'Red Warehouse Auto', group: 'Competition', flavor: 'AUTONOMOUS' },
+  { name: 'Blue Warehouse Auto', group: 'Competition', flavor: 'AUTONOMOUS' },
   { name: 'Dashboard Test Auto', group: 'Test', flavor: 'AUTONOMOUS' },
+  { name: 'Skills Auto', group: 'Skills', flavor: 'AUTONOMOUS' },
+  { name: 'Driver Controlled', group: 'Competition', flavor: 'TELEOP' },
   { name: 'Dashboard Test TeleOp', group: 'Test', flavor: 'TELEOP' },
+  { name: 'Practice TeleOp', group: 'Practice', flavor: 'TELEOP' },
 ];
 
 export const TEST_HARDWARE_CONFIGS: HardwareConfig[] = [
