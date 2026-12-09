@@ -12,6 +12,8 @@ import TelemetryView from '@/components/views/TelemetryView';
 import FieldView from '@/components/views/FieldView/FieldView';
 import HardwareView from '@/components/views/HardwareView';
 import FlexMotionPathView from '@/components/views/FlexMotionPathView';
+import CameraView from '@/components/views/CameraView';
+import LimelightView from '@/components/views/LimelightView';
 
 const LayoutPreset = {
   DEFAULT: 'DEFAULT',
@@ -19,6 +21,7 @@ const LayoutPreset = {
   GRAPH: 'GRAPH',
   HARDWARE: 'HARDWARE',
   ORIGINAL: 'ORIGINAL',
+  CAMERA: 'CAMERA',
   CONFIGURABLE: 'CONFIGURABLE',
 } as const;
 
@@ -31,7 +34,7 @@ const LAYOUT_DETAILS: { [key in Values<typeof LayoutPreset>]: Layout } = {
   [LayoutPreset.DEFAULT]: {
     name: 'Default',
     content: (
-      <TileGrid gridTemplate="14% 40% 80% / 33.333% 33.333% 33.334%">
+      <TileGrid gridTemplate="minmax(180px, 20%) minmax(180px, 22%) minmax(420px, 58%) / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)">
         <Tile row={1} col={1}>
           <OpModeView />
         </Tile>
@@ -116,6 +119,42 @@ const LAYOUT_DETAILS: { [key in Values<typeof LayoutPreset>]: Layout } = {
         </Tile>
         <Tile row={2} col={2}>
           <TelemetryView />
+        </Tile>
+      </TileGrid>
+    ),
+  },
+  [LayoutPreset.CAMERA]: {
+    name: 'Camera',
+    content: (
+      <TileGrid gridTemplate="minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 2fr)">
+        <Tile row={1} col={1} className="p-0">
+          <div
+            className="grid h-full min-h-0"
+            style={{
+              gridTemplateRows:
+                'minmax(180px, 20%) minmax(180px, 22%) minmax(420px, 58%)',
+            }}
+          >
+            <Tile row={1} col={1}>
+              <OpModeView />
+            </Tile>
+            <Tile row={2} col={1}>
+              <TelemetryView />
+            </Tile>
+            <Tile row={3} col={1}>
+              <FieldView />
+            </Tile>
+          </div>
+        </Tile>
+        <Tile row={1} col={2} className="p-0">
+          <div className="grid h-full min-h-0 grid-rows-2">
+            <Tile row={1} col={1}>
+              <CameraView />
+            </Tile>
+            <Tile row={2} col={1}>
+              <LimelightView />
+            </Tile>
+          </div>
         </Tile>
       </TileGrid>
     ),

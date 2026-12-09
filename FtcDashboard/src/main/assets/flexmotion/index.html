@@ -10,12 +10,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-app: #090d16;
-      --bg-panel: #0f172a;
-      --bg-card: #1e293b;
-      --bg-card-hover: #263349;
-      --border-subtle: rgba(148, 163, 184, 0.16);
-      --border-strong: rgba(56, 189, 248, 0.35);
+      --bg-app: #111a33;
+      --bg-panel: #172443;
+      --bg-card: #202f50;
+      --bg-card-hover: #293d62;
+      --border-subtle: rgba(148, 181, 255, 0.18);
+      --border-strong: rgba(96, 165, 250, 0.4);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --accent-cyan: #38bdf8;
@@ -187,6 +187,11 @@
 
     button:active {
       transform: scale(0.98);
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent-cyan);
+      outline-offset: 2px;
     }
 
     button:disabled {
@@ -736,7 +741,7 @@
       justify-content: center;
       align-items: center;
       position: relative;
-      background: radial-gradient(circle at center, #111827 0%, #060911 100%);
+      background: radial-gradient(circle at center, #1a2a4b 0%, #111a33 100%);
       padding: 24px 24px 96px 24px;
     }
 
@@ -864,9 +869,9 @@
       </div>
 
       <div class="btn-row-3">
-        <button id="save-auto-btn" class="btn-save-auto" type="button">💾 Save Auto</button>
-        <button id="open-auto-btn" class="btn-open-auto" type="button">📂 Open Auto</button>
-        <button id="delete-auto-btn" class="btn-delete-auto" type="button" disabled>🗑 Delete</button>
+        <button id="save-auto-btn" class="btn-save-auto" type="button">Save Auto</button>
+        <button id="open-auto-btn" class="btn-open-auto" type="button">Open Auto</button>
+        <button id="delete-auto-btn" class="btn-delete-auto" type="button" disabled>Delete</button>
       </div>
     </div>
 
@@ -994,7 +999,7 @@
       <div id="saved-autos-list" class="saved-auto-list"></div>
       <input id="import-json-input" type="file" accept=".json,application/json" style="display:none;">
       <div class="modal-footer">
-        <button id="import-json-btn" class="btn-secondary" type="button">⬆ Import .JSON File</button>
+        <button id="import-json-btn" class="btn-secondary" type="button">Import .JSON File</button>
         <button id="close-open-modal-btn" class="btn-secondary" type="button">Close</button>
       </div>
     </div>

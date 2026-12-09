@@ -9,6 +9,7 @@ export const GAMEPAD_SUPPORTED_STATUS = 'GAMEPAD_SUPPORTED_STATUS';
 export type OpModeInfo = {
   name: string;
   group: string;
+  flavor?: string;
 };
 
 export type RobotStatus = {

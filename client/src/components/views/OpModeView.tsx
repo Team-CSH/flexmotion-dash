@@ -3,6 +3,7 @@ import { connect, ConnectedProps } from 'react-redux';
 
 import { RootState } from '@/store/reducers';
 import { initOpMode, startOpMode, stopOpMode } from '@/store/actions/opmode';
+import { setAutonomousTimerEnabled } from '@/store/actions/autonomousTimer';
 import OpModeStatus from '@/enums/OpModeStatus';
 import BaseView, {
   BaseViewHeading,
@@ -23,15 +24,19 @@ type OpModeViewState = {
   shouldShowGamepadUnsupportedTooltip: boolean;
 };
 
-const mapStateToProps = ({ status, gamepad }: RootState) => ({
+const mapStateToProps = ({ status, gamepad, autonomousTimer }: RootState) => ({
   ...status,
   ...gamepad,
+  autonomousTimerEnabled: autonomousTimer.enabled,
+  autonomousTimeRemaining: autonomousTimer.remainingSeconds,
 });
 
 const mapDispatchToProps = {
   initOpMode: (opModeName: string) => initOpMode(opModeName),
   startOpMode: () => startOpMode(),
   stopOpMode: () => stopOpMode(),
+  setAutonomousTimerEnabled: (enabled: boolean) =>
+    setAutonomousTimerEnabled(enabled),
 };
 
 const connector = connect(mapStateToProps, mapDispatchToProps);
@@ -122,6 +127,98 @@ class OpModeView extends Component<OpModeViewProps, OpModeViewState> {
     });
   }
 
+  getModesByFlavor(flavor: 'AUTONOMOUS' | 'TELEOP') {
+    return this.props.opModeInfoList
+      .filter((opModeInfo) => opModeInfo.flavor?.toUpperCase() === flavor)
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  isSelectedAutonomous() {
+    return this.getModesByFlavor('AUTONOMOUS').some(
+      (mode) => mode.name === this.state.selectedOpMode,
+    );
+  }
+
+  renderOpModeMenu(
+    flavor: 'AUTONOMOUS' | 'TELEOP',
+    label: 'Autonomous' | 'TeleOp',
+  ) {
+    const modes = this.getModesByFlavor(flavor);
+    const isActiveModeInMenu = modes.some(
+      (mode) => mode.name === this.state.selectedOpMode,
+    );
+    const { activeOpMode, opModeInfoList } = this.props;
+
+    return (
+      <select
+        aria-label={`${label} op modes`}
+        className="dashboard-select h-9 min-w-0 flex-1 basis-40 px-3 text-sm font-medium"
+        style={{ opacity: isActiveModeInMenu ? 1 : 0.5 }}
+        value={isActiveModeInMenu ? this.state.selectedOpMode : ''}
+        disabled={
+          activeOpMode !== STOP_OP_MODE_TAG ||
+          opModeInfoList.length === 0 ||
+          modes.length === 0
+        }
+        onChange={this.onChange}
+      >
+        <option value="" disabled>
+          {modes.length === 0 ? `No ${label} modes` : label}
+        </option>
+        {modes.map((mode) => (
+          <option key={mode.name} value={mode.name}>
+            {mode.name}
+          </option>
+        ))}
+      </select>
+    );
+  }
+
+  renderAutonomousTimer(
+    enabled: boolean,
+    remainingSeconds: number,
+    disabled: boolean,
+  ) {
+    const minutes = Math.floor(remainingSeconds / 60)
+      .toString()
+      .padStart(2, '0');
+    const seconds = (remainingSeconds % 60).toString().padStart(2, '0');
+
+    return (
+      <button
+        type="button"
+        aria-label={`30-second autonomous timer ${
+          enabled ? 'enabled' : 'disabled'
+        }`}
+        aria-pressed={enabled}
+        disabled={disabled}
+        className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md border px-2.5 font-mono text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-60 ${
+          enabled
+            ? 'bg-cyan-400/15 border-cyan-300/60 text-cyan-100 focus-visible:ring-cyan-200/40'
+            : 'border-primary-300/50 bg-primary-700/70 text-slate-200 hover:border-primary-200/70 hover:bg-primary-600/80 focus-visible:ring-primary-200/40'
+        }`}
+        onClick={() => this.props.setAutonomousTimerEnabled(!enabled)}
+      >
+        <svg
+          aria-hidden="true"
+          className="h-4 w-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <circle cx="12" cy="13" r="8" />
+          <path d="M12 9v4l2.5 1.5M9 2h6M12 5V2" />
+        </svg>
+        <span>
+          {minutes}:{seconds}
+        </span>
+      </button>
+    );
+  }
+
   renderInitButton() {
     return (
       <ActionButton
@@ -172,64 +269,10 @@ class OpModeView extends Component<OpModeViewProps, OpModeViewState> {
     }
   }
 
-  renderOpModeOptions() {
-    const { opModeInfoList } = this.props;
-
-    if (opModeInfoList.length === 0) {
-      return <option>Loading...</option>;
-    }
-
-    // Separate grouped and ungrouped op modes
-    const groupedOpModes: Record<string, string[]> = {};
-    const ungroupedOpModes: string[] = [];
-
-    opModeInfoList.forEach((opModeInfo) => {
-      if (opModeInfo.group !== '' && opModeInfo.group !== '$$$$$$$') {
-        // '$$$$$$$' is from OpModeMeta.DefaultGroup
-        // Has a valid group
-        if (!groupedOpModes[opModeInfo.group]) {
-          groupedOpModes[opModeInfo.group] = [];
-        }
-        groupedOpModes[opModeInfo.group].push(opModeInfo.name);
-      } else {
-        // No group - add to ungrouped
-        ungroupedOpModes.push(opModeInfo.name);
-      }
-    });
-
-    // Add grouped op modes first
-    const sortedGroups = Object.keys(groupedOpModes).sort();
-    const groupedElements = sortedGroups.map((group) => {
-      const sortedOpModes = groupedOpModes[group].sort();
-      return (
-        <optgroup key={group} label={group}>
-          {sortedOpModes.map((opMode) => (
-            <option key={opMode} value={opMode}>
-              {opMode}
-            </option>
-          ))}
-        </optgroup>
-      );
-    });
-
-    // Add ungrouped op modes at the bottom (sorted)
-    const ungroupedElements =
-      ungroupedOpModes.length > 0
-        ? ungroupedOpModes.sort().map((opMode) => (
-            <option key={opMode} value={opMode}>
-              {opMode}
-            </option>
-          ))
-        : [];
-
-    return [...groupedElements, ...ungroupedElements];
-  }
-
   render() {
     const {
       available,
       activeOpMode,
-      opModeInfoList,
       warningMessage,
       errorMessage,
       gamepadsSupported,
@@ -243,25 +286,41 @@ class OpModeView extends Component<OpModeViewProps, OpModeViewState> {
           <BaseViewHeading isDraggable={this.props.isDraggable}>
             Op Mode
           </BaseViewHeading>
-          <BaseViewBody className="flex-center">
-            <div className="flex w-full flex-wrap items-center gap-2">
-              <select
-                aria-label="Op mode"
-                className="dashboard-select h-9 min-w-0 flex-1 basis-48 px-3 text-sm font-medium"
-                disabled
-              >
-                <option>Connect to robot</option>
-              </select>
-              <ActionButton variant="init" disabled>
-                Init
-              </ActionButton>
-              <ActionButton variant="start" disabled>
-                Start
-              </ActionButton>
-              <ActionButton variant="stop" disabled>
-                Stop
-              </ActionButton>
+          <BaseViewBody className="flex flex-col justify-center gap-3 py-3">
+            <div className="flex w-full flex-col gap-2">
+              <div className="flex w-full flex-wrap items-center gap-2">
+                <select
+                  aria-label="Autonomous op modes"
+                  className="dashboard-select h-9 min-w-0 flex-1 basis-40 px-3 text-sm font-medium"
+                  disabled
+                >
+                  <option>Autonomous</option>
+                </select>
+                <select
+                  aria-label="TeleOp op modes"
+                  className="dashboard-select h-9 min-w-0 flex-1 basis-40 px-3 text-sm font-medium"
+                  disabled
+                >
+                  <option>TeleOp</option>
+                </select>
+                {this.renderAutonomousTimer(false, 30, true)}
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <ActionButton variant="init" disabled>
+                  Init
+                </ActionButton>
+                <ActionButton variant="start" disabled>
+                  Start
+                </ActionButton>
+                <ActionButton variant="stop" disabled>
+                  Stop
+                </ActionButton>
+              </div>
             </div>
+            <p className="text-xs leading-5 text-slate-400">
+              Waiting for the robot. Check that it is reachable on this network;
+              the dashboard retries the connection automatically.
+            </p>
           </BaseViewBody>
         </BaseView>
       );
@@ -317,19 +376,20 @@ class OpModeView extends Component<OpModeViewProps, OpModeViewState> {
           </div>
         </div>
         <BaseViewBody className="flex flex-col gap-3 py-3">
-          <div className="flex w-full flex-wrap items-center gap-2">
-            <select
-              aria-label="Op mode"
-              className="dashboard-select h-9 min-w-0 flex-1 basis-48 px-3 text-sm font-medium"
-              value={this.state.selectedOpMode}
-              disabled={
-                activeOpMode !== STOP_OP_MODE_TAG || opModeInfoList.length === 0
-              }
-              onChange={this.onChange}
-            >
-              {this.renderOpModeOptions()}
-            </select>
-            {this.renderButtons()}
+          <div className="flex w-full flex-col gap-2">
+            <div className="flex w-full flex-wrap items-center gap-2">
+              {this.renderOpModeMenu('AUTONOMOUS', 'Autonomous')}
+              {this.renderOpModeMenu('TELEOP', 'TeleOp')}
+              {this.isSelectedAutonomous() &&
+                this.renderAutonomousTimer(
+                  this.props.autonomousTimerEnabled,
+                  this.props.autonomousTimeRemaining,
+                  activeOpMode !== STOP_OP_MODE_TAG,
+                )}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {this.renderButtons()}
+            </div>
           </div>
           {errorMessage !== '' && (
             <p className="error mt-5 ml-1">Error: {errorMessage}</p>

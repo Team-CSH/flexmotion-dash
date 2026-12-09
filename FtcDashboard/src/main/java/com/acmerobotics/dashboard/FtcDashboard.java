@@ -281,7 +281,11 @@ public class FtcDashboard implements OpModeManagerImpl.Notifications {
 
             for (OpModeMeta opModeMeta : RegisteredOpModes.getInstance().getOpModes()) {
                 if (opModeMeta.flavor != OpModeMeta.Flavor.SYSTEM) {
-                    infoList.add(new OpModeInfo(opModeMeta.name, opModeMeta.group));
+                    infoList.add(new OpModeInfo(
+                            opModeMeta.name,
+                            opModeMeta.group,
+                            opModeMeta.flavor.name()
+                    ));
                 }
             }
 

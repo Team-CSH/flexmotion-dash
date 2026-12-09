@@ -103,3 +103,13 @@ export type {
 
 export { SET_REPLAY_OVERLAY } from './replay';
 export type { SetReplayOverlayAction } from './replay';
+
+export {
+  SET_AUTONOMOUS_TIMER_ENABLED,
+  SET_AUTONOMOUS_TIMER_REMAINING,
+} from './autonomousTimer';
+export type {
+  AutonomousTimerState,
+  SetAutonomousTimerEnabledAction,
+  SetAutonomousTimerRemainingAction,
+} from './autonomousTimer';
