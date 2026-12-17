@@ -23,6 +23,7 @@ const LayoutPreset = {
   ORIGINAL: 'ORIGINAL',
   CAMERA: 'CAMERA',
   CONFIGURABLE: 'CONFIGURABLE',
+  VISUALIZER: 'VISUALIZER',
 } as const;
 
 type Layout = {
@@ -34,24 +35,39 @@ const LAYOUT_DETAILS: { [key in Values<typeof LayoutPreset>]: Layout } = {
   [LayoutPreset.DEFAULT]: {
     name: 'Default',
     content: (
-      <TileGrid gridTemplate="minmax(180px, 20%) minmax(180px, 22%) minmax(420px, 58%) / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)">
-        <Tile row={1} col={1}>
-          <OpModeView />
+      <TileGrid gridTemplate="minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)">
+        <Tile row={1} col={1} className="p-0">
+          <div
+            className="grid h-full min-h-0"
+            style={{
+              gridTemplateRows: 'minmax(130px, 0.35fr) minmax(180px, 0.65fr)',
+            }}
+          >
+            <Tile row={1} col={1}>
+              <OpModeView />
+            </Tile>
+            <Tile row={2} col={1}>
+              <FieldView />
+            </Tile>
+          </div>
         </Tile>
-        <Tile row="1 / span 2" col={2}>
+        <Tile row={1} col={2}>
           <GraphView />
         </Tile>
-        <Tile row="1 / span 2" col={3}>
-          <ConfigView />
-        </Tile>
-        <Tile row={2} col={1}>
-          <TelemetryView />
-        </Tile>
-        <Tile row={3} col={1}>
-          <FieldView />
-        </Tile>
-        <Tile row={3} col="2 / span 2">
-          <FlexMotionPathView />
+        <Tile row={1} col={3} className="p-0">
+          <div
+            className="grid h-full min-h-0"
+            style={{
+              gridTemplateRows: 'minmax(0, 0.6fr) minmax(180px, 0.4fr)',
+            }}
+          >
+            <Tile row={1} col={1}>
+              <ConfigView />
+            </Tile>
+            <Tile row={2} col={1}>
+              <TelemetryView />
+            </Tile>
+          </div>
         </Tile>
       </TileGrid>
     ),
@@ -162,6 +178,16 @@ const LAYOUT_DETAILS: { [key in Values<typeof LayoutPreset>]: Layout } = {
   [LayoutPreset.CONFIGURABLE]: {
     name: 'Custom',
     content: <ConfigurableLayout />,
+  },
+  [LayoutPreset.VISUALIZER]: {
+    name: 'Visualizer',
+    content: (
+      <TileGrid gridTemplate="minmax(0, 1fr) / minmax(0, 1fr)">
+        <Tile row={1} col={1} className="p-0">
+          <FlexMotionPathView />
+        </Tile>
+      </TileGrid>
+    ),
   },
 };
 
