@@ -22,6 +22,7 @@ const LayoutPreset = {
   HARDWARE: 'HARDWARE',
   ORIGINAL: 'ORIGINAL',
   CAMERA: 'CAMERA',
+  LIMELIGHT: 'LIMELIGHT',
   CONFIGURABLE: 'CONFIGURABLE',
   VISUALIZER: 'VISUALIZER',
 } as const;
@@ -30,6 +31,32 @@ type Layout = {
   name: string;
   content: JSX.Element;
 };
+
+const createVisionLayout = (view: JSX.Element) => (
+  <TileGrid gridTemplate="minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 2fr)">
+    <Tile row={1} col={1} className="p-0">
+      <div
+        className="grid h-full min-h-0"
+        style={{
+          gridTemplateRows: 'minmax(0, 20fr) minmax(0, 22fr) minmax(0, 58fr)',
+        }}
+      >
+        <Tile row={1} col={1}>
+          <OpModeView />
+        </Tile>
+        <Tile row={2} col={1}>
+          <TelemetryView />
+        </Tile>
+        <Tile row={3} col={1}>
+          <FieldView />
+        </Tile>
+      </div>
+    </Tile>
+    <Tile row={1} col={2} className="p-0">
+      {view}
+    </Tile>
+  </TileGrid>
+);
 
 const LAYOUT_DETAILS: { [key in Values<typeof LayoutPreset>]: Layout } = {
   [LayoutPreset.DEFAULT]: {
@@ -141,39 +168,11 @@ const LAYOUT_DETAILS: { [key in Values<typeof LayoutPreset>]: Layout } = {
   },
   [LayoutPreset.CAMERA]: {
     name: 'Camera',
-    content: (
-      <TileGrid gridTemplate="minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 2fr)">
-        <Tile row={1} col={1} className="p-0">
-          <div
-            className="grid h-full min-h-0"
-            style={{
-              gridTemplateRows:
-                'minmax(180px, 20%) minmax(180px, 22%) minmax(420px, 58%)',
-            }}
-          >
-            <Tile row={1} col={1}>
-              <OpModeView />
-            </Tile>
-            <Tile row={2} col={1}>
-              <TelemetryView />
-            </Tile>
-            <Tile row={3} col={1}>
-              <FieldView />
-            </Tile>
-          </div>
-        </Tile>
-        <Tile row={1} col={2} className="p-0">
-          <div className="grid h-full min-h-0 grid-rows-2">
-            <Tile row={1} col={1}>
-              <CameraView />
-            </Tile>
-            <Tile row={2} col={1}>
-              <LimelightView />
-            </Tile>
-          </div>
-        </Tile>
-      </TileGrid>
-    ),
+    content: createVisionLayout(<CameraView />),
+  },
+  [LayoutPreset.LIMELIGHT]: {
+    name: 'Limelight',
+    content: createVisionLayout(<LimelightView />),
   },
   [LayoutPreset.CONFIGURABLE]: {
     name: 'Custom',
